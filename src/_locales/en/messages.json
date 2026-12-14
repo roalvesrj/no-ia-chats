@@ -1,0 +1,79 @@
+{
+  "extName": {
+    "message": "No AI Chats",
+    "description": "Extension name shown in the browser."
+  },
+  "extDescription": {
+    "message": "Removes Meta AI and Muse from WhatsApp Web: buttons, chats, links and AI conversations. Firefox and Chromium.",
+    "description": "Extension description shown in the browser store and add-ons manager."
+  },
+  "actionTitle": {
+    "message": "No AI Chats"
+  },
+  "popupTagline": {
+    "message": "Meta AI and Muse, gone."
+  },
+  "statusActive": {
+    "message": "Active on WhatsApp Web"
+  },
+  "statusPaused": {
+    "message": "Protection paused"
+  },
+  "statusInactive": {
+    "message": "Open WhatsApp Web to activate"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "enableLabel": {
+    "message": "Protection"
+  },
+  "enableHint": {
+    "message": "Hide Meta AI and Muse everywhere"
+  },
+  "blockLinksLabel": {
+    "message": "AI links"
+  },
+  "blockLinksHint": {
+    "message": "Neutralize links to Meta AI and Muse"
+  },
+  "showBadgeLabel": {
+    "message": "Counter badge"
+  },
+  "showBadgeHint": {
+    "message": "Show hidden items on the toolbar icon"
+  },
+  "hiddenNow": {
+    "message": "hidden on this page"
+  },
+  "platformsTitle": {
+    "message": "Platforms"
+  },
+  "platformWhatsApp": {
+    "message": "WhatsApp"
+  },
+  "platformInstagram": {
+    "message": "Instagram"
+  },
+  "platformMessenger": {
+    "message": "Messenger"
+  },
+  "soon": {
+    "message": "soon"
+  },
+  "footerSource": {
+    "message": "Source"
+  },
+  "footerIssues": {
+    "message": "Report"
+  },
+  "disclaimer": {
+    "message": "Unofficial. Not affiliated with Meta."
+  },
+  "overlayTitle": {
+    "message": "AI conversation blocked"
+  },
+  "overlayBody": {
+    "message": "This Meta AI / Muse conversation was hidden by No AI Chats. Pick a chat from the list to continue."
+  }
+}

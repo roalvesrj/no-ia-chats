@@ -22,6 +22,8 @@
         <span id="statusText" data-i18n="statusInactive">Open WhatsApp Web to activate</span>
       </div>
 
+      <p class="error" id="error" role="alert" hidden></p>
+
       <section class="card" aria-labelledby="settingsTitle">
         <h2 class="sr-only" id="settingsTitle" data-i18n="settingsTitle">Settings</h2>
 
@@ -56,7 +58,7 @@
         </label>
       </section>
 
-      <section class="stats" aria-live="polite">
+      <section class="stats" role="status" aria-atomic="true">
         <span class="stats-number" id="count">0</span>
         <span class="stats-label" data-i18n="hiddenNow">hidden on this page</span>
       </section>
@@ -66,7 +68,8 @@
         <div class="chips">
           <span class="chip chip-active"
             ><span class="chip-dot" aria-hidden="true"></span
-            ><span data-i18n="platformWhatsApp">WhatsApp</span></span
+            ><span data-i18n="platformWhatsApp">WhatsApp</span
+            ><span class="sr-only" data-i18n="supported">supported</span></span
           >
           <span class="chip"
             ><span data-i18n="platformInstagram">Instagram</span>
@@ -87,6 +90,8 @@
             target="_blank"
             rel="noreferrer"
             data-i18n="footerSource"
+            data-i18n-aria-label="footerSourceLabel"
+            aria-label="Open the No AI Chats source code on GitHub"
             >Source</a
           >
           <span aria-hidden="true">·</span>
@@ -96,6 +101,8 @@
             target="_blank"
             rel="noreferrer"
             data-i18n="footerIssues"
+            data-i18n-aria-label="footerIssuesLabel"
+            aria-label="Report an issue on GitHub"
             >Report</a
           >
         </div>

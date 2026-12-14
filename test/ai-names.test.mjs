@@ -51,6 +51,7 @@ test('isAiDomain matches AI domains and their subdomains only', () => {
     'https://notmeta.ai.example.com',
     'https://example.com/?next=https://meta.ai',
     'mailto:hello@meta.ai',
+    'http://[',
   ]) {
     assert.equal(isAiDomain(url), false, url);
   }

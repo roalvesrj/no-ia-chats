@@ -41,10 +41,10 @@
     "message": "Counter badge"
   },
   "showBadgeHint": {
-    "message": "Show hidden items on the toolbar icon"
+    "message": "Show handled items on the toolbar icon"
   },
   "hiddenNow": {
-    "message": "hidden on this page"
+    "message": "AI items neutralized here"
   },
   "platformsTitle": {
     "message": "Platforms"
@@ -61,11 +61,26 @@
   "soon": {
     "message": "soon"
   },
+  "supported": {
+    "message": "supported"
+  },
+  "saveError": {
+    "message": "Could not save settings. Try again."
+  },
+  "loadError": {
+    "message": "Could not load settings. Using defaults."
+  },
   "footerSource": {
     "message": "Source"
   },
+  "footerSourceLabel": {
+    "message": "Open the No AI Chats source code on GitHub"
+  },
   "footerIssues": {
     "message": "Report"
+  },
+  "footerIssuesLabel": {
+    "message": "Report an issue on GitHub"
   },
   "disclaimer": {
     "message": "Unofficial. Not affiliated with Meta."
@@ -75,5 +90,8 @@
   },
   "overlayBody": {
     "message": "This Meta AI / Muse conversation was hidden by No AI Chats. Pick a chat from the list to continue."
+  },
+  "overlayAction": {
+    "message": "Go to my chats"
   }
 }

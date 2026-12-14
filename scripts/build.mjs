@@ -35,7 +35,11 @@ async function copyRecursive(from, to) {
 
 async function collectFiles(directory, base = directory) {
   const files = {};
-  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+  const entries = (await fs.readdir(directory, { withFileTypes: true })).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+
+  for (const entry of entries) {
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) {
       Object.assign(files, await collectFiles(full, base));
@@ -62,7 +66,7 @@ async function writeManifest(target, outDir) {
     manifest.browser_specific_settings = {
       gecko: {
         id: GECKO_ID,
-        strict_min_version: '121.0',
+        strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },
     };
@@ -108,12 +112,12 @@ async function buildTarget(target) {
 
   await writeManifest(target, outDir);
 
-  const size = await collectFiles(outDir);
+  const files = await collectFiles(outDir);
   let bytes = 0;
-  for (const file of Object.values(size)) bytes += file.byteLength;
+  for (const file of Object.values(files)) bytes += file.byteLength;
 
   console.log(
-    `built dist/${target} (${(bytes / 1024).toFixed(1)} KiB, ${Object.keys(size).length} files)`,
+    `built dist/${target} (${(bytes / 1024).toFixed(1)} KiB, ${Object.keys(files).length} files)`,
   );
 
   if (shouldZip) {

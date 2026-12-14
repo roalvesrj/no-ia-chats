@@ -1,5 +1,6 @@
 import {
   api,
+  DEFAULTS,
   getMessage,
   loadSettings,
   onRuntimeMessage,
@@ -7,139 +8,227 @@ import {
   sendRuntimeMessage,
 } from '../shared/browser.js';
 import { whatsapp } from './adapters/whatsapp.js';
-import { createBlocker } from './engine.js';
+import { createBlocker, ENABLED_ATTR } from './engine.js';
 
-const settings = { enabled: true, blockLinks: true, showBadge: true };
-const messages = {
-  overlayTitle: getMessage('overlayTitle', 'AI conversation blocked'),
-  overlayBody: getMessage(
-    'overlayBody',
-    'This Meta AI / Muse conversation was hidden by No AI Chats. Pick a chat from the list to continue.',
-  ),
-};
+const SCAN_DELAY = 250;
 
-let blocker;
-let scheduled = false;
-let scanTimer;
+function isInside(node, root) {
+  if (!node || !root) return false;
+  if (node.nodeType === 1) return root.contains(node);
+  return Boolean(node.parentNode && root.contains(node.parentNode));
+}
 
-function publish(current) {
-  sendRuntimeMessage({
-    type: 'NIAC_STATS',
-    count: current.total,
-    aiChatOpen: current.aiChatOpen,
-  });
+export async function initContent({
+  doc = globalThis.document,
+  win = doc?.defaultView ?? globalThis,
+  browserApi = api,
+  adapter = whatsapp,
+  observe = true,
+} = {}) {
+  if (!doc?.documentElement) throw new Error('document unavailable');
 
-  if (globalThis.__NIAC_TEST__ && globalThis.__NIAC__) {
-    globalThis.__NIAC__.lastStats = current;
+  const settings = { ...DEFAULTS };
+  const cleanups = [];
+  let blocker;
+  let observer = null;
+  let scheduled = false;
+  let scanTimer;
+  let needsConversationLinks = true;
+  let lastPublishedKey = '';
+
+  const messages = {
+    overlayTitle: getMessage('overlayTitle', 'AI conversation blocked', browserApi),
+    overlayBody: getMessage(
+      'overlayBody',
+      'This Meta AI / Muse conversation was hidden by No AI Chats. Pick a chat from the list to continue.',
+      browserApi,
+    ),
+    overlayAction: getMessage('overlayAction', 'Go to my chats', browserApi),
+  };
+  const language = browserApi?.i18n?.getUILanguage?.() || doc.documentElement.lang || 'en';
+
+  function publish(current) {
+    const key = `${current.total}|${current.aiChatOpen}`;
+    if (key === lastPublishedKey) return;
+    lastPublishedKey = key;
+
+    sendRuntimeMessage(
+      {
+        type: 'NIAC_STATS',
+        count: current.total,
+        aiChatOpen: current.aiChatOpen,
+      },
+      browserApi,
+    );
   }
-}
 
-function scanNow() {
-  if (scanTimer) {
-    clearTimeout(scanTimer);
-    scanTimer = undefined;
+  function publishForced(current) {
+    lastPublishedKey = '';
+    publish(current);
   }
-  scheduled = false;
-  blocker?.scan();
-}
 
-function schedule(delay = 120) {
-  if (scheduled) return;
-  scheduled = true;
-  scanTimer = setTimeout(scanNow, delay);
-}
+  function scanNow(includeConversationLinks = needsConversationLinks) {
+    if (scanTimer) {
+      clearTimeout(scanTimer);
+      scanTimer = undefined;
+    }
+    scheduled = false;
+    needsConversationLinks = false;
+    blocker?.scan({ includeConversationLinks });
+  }
 
-function applySettings(next) {
-  Object.assign(settings, next);
-  scanNow();
-  if (blocker) publish(blocker.stats());
-}
+  function schedule({ conversationLinks = false } = {}) {
+    if (!settings.enabled) return;
+    if (conversationLinks) needsConversationLinks = true;
+    if (scheduled) return;
+    scheduled = true;
+    scanTimer = setTimeout(() => scanNow(), SCAN_DELAY);
+  }
 
-async function init() {
+  function mutationsTouchConversation(records) {
+    const main = doc.querySelector(adapter.conversation);
+    if (!main) return false;
+
+    const composerSelector = adapter.composer;
+    const inComposer = (node) => {
+      if (!composerSelector) return false;
+      const element = node?.nodeType === 1 ? node : node?.parentElement;
+      return Boolean(element?.closest?.(composerSelector));
+    };
+
+    for (const record of records) {
+      if (inComposer(record.target)) continue;
+      if (isInside(record.target, main)) return true;
+
+      for (const node of record.addedNodes) {
+        if (inComposer(node)) continue;
+        if (node === main || isInside(node, main)) return true;
+      }
+      for (const node of record.removedNodes) {
+        if (node === main) return true;
+      }
+    }
+
+    return false;
+  }
+
+  function connectObserver() {
+    if (!observe || observer) return;
+    const Observer = win.MutationObserver || globalThis.MutationObserver;
+    if (!Observer) return;
+
+    observer = new Observer((records) => {
+      schedule({ conversationLinks: mutationsTouchConversation(records) });
+    });
+
+    observer.observe(doc.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['aria-label', 'title', 'href', 'role', 'data-testid'],
+    });
+  }
+
+  function disconnectObserver() {
+    observer?.disconnect();
+    observer = null;
+  }
+
+  function applySettings(next) {
+    Object.assign(settings, next);
+
+    if (!settings.enabled) {
+      scanNow();
+      disconnectObserver();
+      return;
+    }
+
+    connectObserver();
+    const before = blocker.stats();
+    const after = blocker.scan({ includeConversationLinks: true });
+
+    // The badge needs a refresh even when the hidden count did not change
+    // (e.g. the user toggled "Counter badge").
+    if (
+      'showBadge' in next &&
+      before.total === after.total &&
+      before.aiChatOpen === after.aiChatOpen
+    ) {
+      publishForced(after);
+    }
+  }
+
   try {
-    Object.assign(settings, await loadSettings());
+    Object.assign(settings, await loadSettings(browserApi));
   } catch {
     // Keep defaults if storage is unavailable (e.g. private browsing).
   }
 
+  // Enable anti-flash CSS before the first scan. If protection is paused,
+  // restore() removes the attribute again.
+  doc.documentElement.setAttribute(ENABLED_ATTR, '');
+
   blocker = createBlocker({
-    adapter: whatsapp,
+    doc,
+    adapter,
     isEnabled: () => settings.enabled,
     blockLinks: () => settings.blockLinks,
     messages,
+    language,
     onChange: publish,
   });
 
-  if (globalThis.__NIAC_TEST__) {
-    globalThis.__NIAC__ = {
-      scan: () => blocker.scan(),
-      stats: () => blocker.stats(),
-      restore: () => blocker.restore(),
-      setEnabled: (value) => {
-        settings.enabled = Boolean(value);
-        blocker.scan();
-      },
-      setBlockLinks: (value) => {
-        settings.blockLinks = Boolean(value);
-        blocker.scan();
-      },
-    };
+  blocker.scan({ includeConversationLinks: true });
+  if (settings.enabled) connectObserver();
 
-    // The live DOM test harness drives the blocker from another sandbox.
-    document.addEventListener('niac:test', (event) => {
-      const { action, value } = event.detail || {};
-      if (action === 'enable' || action === 'disable') {
-        settings.enabled = action === 'enable';
-        blocker.scan();
-      } else if (action === 'blockLinks') {
-        settings.blockLinks = Boolean(value);
-        blocker.scan();
-      } else if (action === 'scan') {
-        blocker.scan();
-      }
-    });
-  }
+  const onReady = () => {
+    if (settings.enabled) schedule({ conversationLinks: true });
+  };
+  const onResize = () => blocker?.reposition();
+  const onVisibility = () => {
+    if (!doc.hidden && settings.enabled) schedule({ conversationLinks: true });
+  };
 
-  blocker.scan();
+  doc.addEventListener('DOMContentLoaded', onReady, { once: true });
+  win.addEventListener('load', onReady, { once: true });
+  win.addEventListener('resize', onResize, { passive: true });
+  doc.addEventListener('visibilitychange', onVisibility);
 
-  const observer = new MutationObserver(() => schedule());
-  observer.observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['aria-label', 'title', 'href', 'role', 'data-testid'],
-  });
+  cleanups.push(() => doc.removeEventListener('DOMContentLoaded', onReady));
+  cleanups.push(() => win.removeEventListener('load', onReady));
+  cleanups.push(() => win.removeEventListener('resize', onResize));
+  cleanups.push(() => doc.removeEventListener('visibilitychange', onVisibility));
 
-  document.addEventListener('DOMContentLoaded', () => schedule(0), { once: true });
-  window.addEventListener('load', () => schedule(0), { once: true });
-  window.addEventListener('resize', () => blocker?.reposition(), { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) schedule(0);
-  });
+  cleanups.push(onSettingsChanged(applySettings, browserApi));
 
-  onSettingsChanged(applySettings);
+  cleanups.push(
+    onRuntimeMessage((message, _sender, sendResponse) => {
+      if (message?.type !== 'NIAC_GET_STATUS') return false;
 
-  onRuntimeMessage((message, _sender, sendResponse) => {
-    if (message?.type !== 'NIAC_GET_STATUS') return false;
+      sendResponse({
+        active: true,
+        host: doc.location?.hostname ?? '',
+        enabled: settings.enabled,
+        ...blocker.stats(),
+      });
+      return false;
+    }, browserApi),
+  );
 
-    sendResponse({
-      active: true,
-      host: location.hostname,
-      enabled: settings.enabled,
-      ...blocker.stats(),
-    });
-    return false;
-  });
-
-  if (api?.runtime?.id) {
-    // Keep the popup count in sync even when the page is already open.
-    publish(blocker.stats());
-  }
+  return {
+    blocker,
+    settings,
+    destroy() {
+      disconnectObserver();
+      if (scanTimer) clearTimeout(scanTimer);
+      for (const cleanup of cleanups) cleanup();
+      blocker.restore();
+    },
+  };
 }
 
-if (document.documentElement) {
-  // Enable the anti-flash CSS immediately. If the user has paused the
-  // extension, the first scan removes the attribute again.
-  document.documentElement.setAttribute('data-niac-enabled', '');
-  init();
+if (typeof document !== 'undefined' && document.documentElement) {
+  initContent().catch((error) => {
+    console.error('[No AI Chats] content initialization failed', error);
+  });
 }

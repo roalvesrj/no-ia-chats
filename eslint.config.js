@@ -17,7 +17,7 @@ export default [
     },
   },
   {
-    files: ['scripts/**/*.mjs', 'test/**/*.mjs', '*.mjs'],
+    files: ['scripts/**/*.mjs', 'test/**/*.mjs', 'test-support/**/*.mjs', '*.mjs'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',

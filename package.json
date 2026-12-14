@@ -6,7 +6,7 @@
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=20"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -14,9 +14,13 @@
     "build:firefox": "node scripts/build.mjs --target=firefox",
     "package": "node scripts/build.mjs --zip",
     "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "check:dist": "node scripts/check-dist.mjs",
+    "bench": "node scripts/bench.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "verify": "npm run lint && npm run test:coverage && npm run package && npm run check:dist",
     "icons": "python3 scripts/icons.py"
   },
   "devDependencies": {

@@ -39,10 +39,10 @@
     "message": "Contador no ícone"
   },
   "showBadgeHint": {
-    "message": "Mostrar itens ocultos no ícone da barra"
+    "message": "Mostrar itens tratados no ícone da barra"
   },
   "hiddenNow": {
-    "message": "ocultos nesta página"
+    "message": "itens de IA neutralizados aqui"
   },
   "platformsTitle": {
     "message": "Plataformas"
@@ -59,11 +59,26 @@
   "soon": {
     "message": "em breve"
   },
+  "supported": {
+    "message": "suportado"
+  },
+  "saveError": {
+    "message": "Não foi possível salvar as configurações. Tente novamente."
+  },
+  "loadError": {
+    "message": "Não foi possível carregar as configurações. Usando os padrões."
+  },
   "footerSource": {
     "message": "Código"
   },
+  "footerSourceLabel": {
+    "message": "Abrir o código-fonte do No AI Chats no GitHub"
+  },
   "footerIssues": {
     "message": "Reportar"
+  },
+  "footerIssuesLabel": {
+    "message": "Reportar um problema no GitHub"
   },
   "disclaimer": {
     "message": "Não oficial. Sem vínculo com a Meta."
@@ -73,5 +88,8 @@
   },
   "overlayBody": {
     "message": "Esta conversa da Meta AI / Muse foi ocultada pelo No AI Chats. Escolha uma conversa na lista para continuar."
+  },
+  "overlayAction": {
+    "message": "Ir para as minhas conversas"
   }
 }

@@ -7,9 +7,6 @@
  * attributes. See docs/selectors.md before changing anything here.
  */
 export const whatsapp = {
-  id: 'whatsapp',
-
-  appRoot: '#app',
   chatList: '#pane-side',
 
   // Rendered chat rows. `role="row"` is what current WhatsApp uses; the
@@ -28,8 +25,22 @@ export const whatsapp = {
   interactive:
     'button, a[href], [role="button"], [role="menuitem"], [role="menuitemradio"], [role="option"], [role="tab"], [role="link"], [role="switch"]',
 
+  // Only these roots are scanned for controls and app-chrome links. Scanning
+  // the whole document (including every link in a long conversation) was the
+  // main source of jank in the first review.
+  chromeRoots: [
+    '#side',
+    'header',
+    '[data-testid="intro-panel"]',
+    '[role="dialog"]',
+    '[role="menu"]',
+    '[role="listbox"]',
+  ],
+
   // The conversation pane, present only while a chat is open.
   conversation: '#main',
+  // Links inside the composer are not received messages; leave them alone.
+  composer: '[contenteditable="true"], [data-testid="conversation-compose-box-input"]',
   conversationTitleSelectors: [
     '[data-testid="conversation-info-header-chat-title"]',
     '[data-testid="conversation-info-header-chat-title-name"]',

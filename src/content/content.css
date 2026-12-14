@@ -40,3 +40,18 @@ html[data-niac-enabled]
   [role='row']:has([data-testid='cell-frame-title'] span[title='Meta IA' i]) {
   display: none !important;
 }
+
+#niac-blocked-overlay button:hover {
+  filter: brightness(1.08);
+}
+
+#niac-blocked-overlay button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #niac-blocked-overlay button {
+    transition: none;
+  }
+}

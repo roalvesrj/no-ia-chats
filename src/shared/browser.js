@@ -1,11 +1,11 @@
 /**
  * Small compatibility layer for Firefox (`browser.*`, promise based) and
  * Chromium (`chrome.*`, promise based in MV3, callback based on older builds).
- * Everything degrades gracefully when the bundle is loaded outside an
- * extension context (used by the live DOM tests).
+ *
+ * Every helper accepts an optional `browserApi` so the modules can be tested
+ * with fakes without touching the real extension globals.
  */
 export const api = globalThis.browser ?? globalThis.chrome ?? null;
-export const hasExtensionApi = Boolean(api?.runtime?.id);
 
 export const DEFAULTS = Object.freeze({
   enabled: true,
@@ -13,8 +13,8 @@ export const DEFAULTS = Object.freeze({
   showBadge: true,
 });
 
-export function storageGet(defaults) {
-  const area = api?.storage?.sync;
+export function storageGet(defaults, browserApi = api) {
+  const area = browserApi?.storage?.sync;
   if (!area?.get) return Promise.resolve({ ...defaults });
 
   try {
@@ -24,11 +24,17 @@ export function storageGet(defaults) {
     // Fall through to the callback flavour.
   }
 
-  return new Promise((resolve) => area.get(defaults, resolve));
+  return new Promise((resolve) => {
+    try {
+      area.get(defaults, resolve);
+    } catch {
+      resolve({ ...defaults });
+    }
+  });
 }
 
-export function storageSet(values) {
-  const area = api?.storage?.sync;
+export function storageSet(values, browserApi = api) {
+  const area = browserApi?.storage?.sync;
   if (!area?.set) return Promise.resolve();
 
   try {
@@ -38,11 +44,17 @@ export function storageSet(values) {
     // Fall through to the callback flavour.
   }
 
-  return new Promise((resolve) => area.set(values, resolve));
+  return new Promise((resolve) => {
+    try {
+      area.set(values, resolve);
+    } catch {
+      resolve();
+    }
+  });
 }
 
-export function onSettingsChanged(listener) {
-  const onChanged = api?.storage?.onChanged;
+export function onSettingsChanged(listener, browserApi = api) {
+  const onChanged = browserApi?.storage?.onChanged;
   if (!onChanged?.addListener) return () => {};
 
   const handler = (changes, areaName) => {
@@ -56,8 +68,8 @@ export function onSettingsChanged(listener) {
   return () => onChanged.removeListener?.(handler);
 }
 
-export async function loadSettings() {
-  const stored = await storageGet(DEFAULTS);
+export async function loadSettings(browserApi = api) {
+  const stored = await storageGet(DEFAULTS, browserApi);
   const settings = { ...DEFAULTS };
 
   for (const key of Object.keys(DEFAULTS)) {
@@ -67,62 +79,72 @@ export async function loadSettings() {
   return settings;
 }
 
-export function setSetting(key, value) {
-  return storageSet({ [key]: value });
+export function setSetting(key, value, browserApi = api) {
+  return storageSet({ [key]: value }, browserApi);
 }
 
-export function getMessage(key, fallback = '') {
+export function getMessage(key, fallback = '', browserApi = api) {
   try {
-    return api?.i18n?.getMessage?.(key) || fallback;
+    return browserApi?.i18n?.getMessage?.(key) || fallback;
   } catch {
     return fallback;
   }
 }
 
-export function sendRuntimeMessage(message) {
+export function sendRuntimeMessage(message, browserApi = api) {
   try {
-    const result = api?.runtime?.sendMessage?.(message);
+    const result = browserApi?.runtime?.sendMessage?.(message);
     result?.catch?.(() => {});
   } catch {
     // The extension was reloaded or the context is gone.
   }
 }
 
-export function onRuntimeMessage(listener) {
-  const onMessage = api?.runtime?.onMessage;
+export function onRuntimeMessage(listener, browserApi = api) {
+  const onMessage = browserApi?.runtime?.onMessage;
   if (!onMessage?.addListener) return () => {};
   onMessage.addListener(listener);
   return () => onMessage.removeListener?.(listener);
 }
 
-export function queryTabs(query) {
-  if (!api?.tabs?.query) return Promise.resolve([]);
+export function queryTabs(query, browserApi = api) {
+  if (!browserApi?.tabs?.query) return Promise.resolve([]);
 
   try {
-    const result = api.tabs.query(query);
+    const result = browserApi.tabs.query(query);
     if (result && typeof result.then === 'function') return result;
   } catch {
     // Fall through to the callback flavour.
   }
 
-  return new Promise((resolve) => api.tabs.query(query, resolve));
+  return new Promise((resolve) => {
+    try {
+      browserApi.tabs.query(query, resolve);
+    } catch {
+      resolve([]);
+    }
+  });
 }
 
-export function sendTabMessage(tabId, message) {
-  if (!api?.tabs?.sendMessage) return Promise.reject(new Error('tabs API unavailable'));
+export function sendTabMessage(tabId, message, browserApi = api) {
+  if (!browserApi?.tabs?.sendMessage) return Promise.reject(new Error('tabs API unavailable'));
 
   try {
-    const result = api.tabs.sendMessage(tabId, message);
+    const result = browserApi.tabs.sendMessage(tabId, message);
     if (result && typeof result.then === 'function') return result;
-  } catch (error) {
-    return Promise.reject(error);
+  } catch {
+    // Fall through to the callback flavour.
   }
 
   return new Promise((resolve, reject) => {
-    api.tabs.sendMessage(tabId, message, (response) => {
-      const error = api.runtime.lastError;
-      if (error) reject(new Error(error.message));
-      else resolve(response);
-    });
+    try {
+      browserApi.tabs.sendMessage(tabId, message, (response) => {
+        const error = browserApi.runtime?.lastError;
+        if (error) reject(new Error(error.message));
+        else resolve(response);
+      });
+    } catch (error) {
+      reject(error);
+    }
   });
 }

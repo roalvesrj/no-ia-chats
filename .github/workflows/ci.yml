@@ -9,10 +9,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     name: Lint, test and package
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -30,14 +35,23 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Test
-        run: npm test
+      - name: Test with coverage
+        run: npm run test:coverage
 
       - name: Check formatting
         run: npm run format:check
 
       - name: Build and package both targets
         run: npm run package
+
+      - name: Validate package invariants
+        run: npm run check:dist
+
+      - name: Lint Firefox package
+        run: npx --yes web-ext@latest lint --source-dir=dist/firefox
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
 
       - name: Upload packages
         uses: actions/upload-artifact@v4

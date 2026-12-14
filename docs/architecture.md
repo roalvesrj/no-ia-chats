@@ -204,6 +204,8 @@ The engine, CSS attributes and popup can be reused as-is.
   one-file change. See `docs/selectors.md`.
 - The conversation overlay is only shown when WhatsApp renders a recognizable AI title. A future
   rename needs an entry in `src/content/ai-names.js`.
+- Matching is exact by design: a real contact or group literally named "Muse" or "Meta AI" is hidden
+  too. Rename the chat if that is a problem.
 - The extension targets the desktop web app only; mobile apps are out of scope.
 
 ## Testing

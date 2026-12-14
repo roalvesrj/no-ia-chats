@@ -58,7 +58,9 @@ Everything is reversible: pause the extension and the original UI comes back.
 ## Scope
 
 `0.1.0` intentionally targets **only Meta AI and Muse on WhatsApp Web**. It does not touch normal
-conversations, message contents, other bots or other Meta products.
+conversations, message contents, other bots or other Meta products. Because matching is exact, a real
+contact, group or chat literally named **Muse** or **Meta AI** is hidden as well; this is intentional
+for the 0.1 line.
 
 | Platform          | Status                 |
 | ----------------- | ---------------------- |

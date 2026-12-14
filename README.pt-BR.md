@@ -58,7 +58,9 @@ Tudo é reversível: pause a extensão e a interface original volta.
 ## Escopo
 
 A versão `0.1.0` mira **somente Meta AI e Muse no WhatsApp Web**. Ela não mexe em conversas normais,
-no conteúdo das mensagens, em outros bots ou em outros produtos da Meta.
+no conteúdo das mensagens, em outros bots ou em outros produtos da Meta. Como a correspondência é
+exata, um contato, grupo ou conversa chamado literalmente **Muse** ou **Meta AI** também será ocultado;
+isso é intencional na linha 0.1.
 
 | Plataforma          | Status               |
 | ------------------- | -------------------- |

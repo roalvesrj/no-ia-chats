@@ -10,8 +10,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - Firefox and Chromium builds from a single Manifest V3 codebase.
-- Popup with master switch, AI link toggle, badge toggle and live hidden-item counter.
+- Popup with master switch, AI link toggle, badge toggle and live handled-item counter.
 - English and Brazilian Portuguese localization.
+- Accessible conversation overlay: focus management, own language, labelled/described content and
+  a keyboard action to jump to the chat list.
+- Light-theme WCAG AA contrast, 24 px switches, 320 px reflow, atomic live stats and reduced-motion
+  support.
+- Scoped chrome/conversation scans, href caching and mutation routing to avoid full-document scans.
+- `test-support` fakes plus tests for content, popup, background and browser compatibility.
+- `scripts/check-dist.mjs` package validation and `scripts/bench.mjs` scan benchmark.
+- CI coverage, package validation, `web-ext lint` and dependency audit.
+
+### Changed
+
+- Minimum development Node is now 22.22+ (24.15+/26 supported), matching jsdom 31 and ESLint 10.
+- Firefox minimum is now 140+, matching `data_collection_permissions`.
+- The counter now reads “handled items” because neutralized links count too.
+
+### Fixed
+
+- Turning AI links off now restores links that were already neutralized.
+- Pausing disconnects the mutation observer; enabling reconnects it.
+- Duplicate stats messages and unhandled async failures in content/background/popup.
+- Original `aria-hidden`/`inert` values are restored when an AI conversation closes.
+- Production content bundle no longer includes the live-test hook.
 
 ## [0.1.0] - 2026-12-14
 

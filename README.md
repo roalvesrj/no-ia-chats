@@ -7,12 +7,12 @@
 [![CI](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-25d366.svg)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
-[![Firefox](https://img.shields.io/badge/Firefox-121%2B-ff7139.svg)](https://www.mozilla.org/firefox/)
+[![Firefox](https://img.shields.io/badge/Firefox-140%2B-ff7139.svg)](https://www.mozilla.org/firefox/)
 [![Chromium](https://img.shields.io/badge/Chromium-109%2B-4285f4.svg)](https://www.chromium.org/)
 
 ![No AI Chats banner](docs/assets/banner.svg)
 
-No AI Chats is a small, dependency-free browser extension that removes the Meta AI and
+No AI Chats is a small browser extension with **no runtime dependencies** that removes the Meta AI and
 [Muse](https://muse.ai/) surfaces from WhatsApp Web. It runs locally, makes no network requests and
 has no account integration: it simply hides the AI entry points and conversations you did not ask
 for.
@@ -45,14 +45,19 @@ Everything is reversible: pause the extension and the original UI comes back.
 - **Empty state cleanup** — removes the "Perguntar à Meta AI" / "Ask Meta AI" action tile.
 - **Dialog guard** — hides the Meta AI consent/promo dialog when WhatsApp shows it.
 - **Conversation guard** — if an AI chat is opened anyway, the right pane is replaced by a local
-  overlay while the rest of WhatsApp (including the chat list) stays usable.
+  overlay with a keyboard-accessible action; the rest of WhatsApp (including the chat list) stays
+  usable.
 - **Link handling** — links to `meta.ai`, `muse.ai`, `ai.meta.com` and `metaai.com` are hidden in the
   app chrome and made inert inside messages (message text is preserved).
 - **One-click pause** — disabling the extension restores every hidden element immediately.
-- **Per-tab badge** — optional counter of hidden items on the toolbar icon.
+- **Per-tab badge** — optional counter of handled items on the toolbar icon.
+- **Accessibility** — WCAG AA contrast in both themes, keyboard focus management in the overlay,
+  atomic live stats, 24 px switches and reflow down to 320 px.
+- **Efficient scanning** — app chrome and conversation links are scanned separately; only new or
+  changed links are re-evaluated. Typing in a long chat does not trigger a full-document scan.
 - **Privacy first** — no analytics, no telemetry, no remote code, no host permissions beyond
   `https://web.whatsapp.com/*`. The only permission requested is `storage`.
-- **Both engines, one codebase** — Manifest V3 builds for Firefox 121+ and Chromium 109+.
+- **Both engines, one codebase** — Manifest V3 builds for Firefox 140+ and Chromium 109+.
 - **English and Brazilian Portuguese** UI.
 
 ## Scope
@@ -74,7 +79,7 @@ engine. See [docs/architecture.md](docs/architecture.md).
 
 ## Install from source
 
-Requirements: **Node.js 20+** and npm.
+Requirements: **Node.js 22.22+** (LTS 22 or 24.15+/26) and npm.
 
 ```bash
 git clone https://github.com/roalvesrj/no-ia-chats.git
@@ -137,8 +142,10 @@ content script ──► adapter rules ──► data-niac-hidden / data-niac-un
 - A small anti-flash stylesheet (scoped to `html[data-niac-enabled]`) hides known AI entry points
   before the first JavaScript scan.
 - The content script runs at `document_start` and rescans on DOM changes, navigation, tab focus and
-  window resize.
-- The overlay is plain DOM with inline styles, so WhatsApp's CSS cannot interfere with it.
+  window resize. Chat-list mutations, chrome mutations and conversation-link mutations are routed
+  separately, and link hrefs are cached so a long conversation is not re-parsed on every keystroke.
+- The overlay is plain DOM with inline styles, so WhatsApp's CSS cannot interfere with it. It
+  receives focus, carries its own `lang` and offers a keyboard action to jump to the chat list.
 
 More details: [docs/architecture.md](docs/architecture.md).
 
@@ -148,19 +155,24 @@ More details: [docs/architecture.md](docs/architecture.md).
 .
 ├── src/
 │   ├── manifest.json          # base MV3 manifest (adapted per target at build time)
-│   ├── background.js          # badge counter + storage defaults
+│   ├── background.js          # badge/storage wiring
+│   ├── background/badge.js    # testable badge controller
 │   ├── content/
 │   │   ├── content.js         # entry point: settings, observer, messaging
 │   │   ├── engine.js          # scanning / tagging / overlay logic
 │   │   ├── ai-names.js        # Meta AI / Muse names, labels and domains
 │   │   ├── adapters/          # per-platform rules (WhatsApp today)
 │   │   └── content.css        # reversible hiding rules
-│   ├── popup/                 # toolbar UI
+│   ├── popup/                 # toolbar UI (testable controller + view)
 │   ├── shared/browser.js      # Firefox/Chromium compatibility layer
 │   ├── _locales/              # en, pt_BR
 │   └── icons/
-├── test/                      # node:test + jsdom
-├── scripts/build.mjs          # esbuild + manifest adaptation + zip
+├── test/                      # node:test + jsdom suite and fixtures
+├── test-support/              # shared fakes/builders for tests
+├── scripts/
+│   ├── build.mjs              # esbuild + manifest adaptation + zip
+│   ├── check-dist.mjs         # package/manifest invariants
+│   └── bench.mjs              # synthetic scan benchmark
 ├── docs/                      # architecture, selectors, assets
 └── .github/                   # CI, release, issue templates
 ```
@@ -168,15 +180,19 @@ More details: [docs/architecture.md](docs/architecture.md).
 ## Development
 
 ```bash
-npm test           # unit tests (node:test + jsdom)
-npm run lint       # ESLint
-npm run format     # Prettier
-npm run build      # build both targets into dist/
-npm run package    # build + zip both targets
+npm test             # unit/integration tests (node:test + jsdom)
+npm run test:coverage
+npm run lint         # ESLint
+npm run format       # Prettier
+npm run build        # build both targets into dist/
+npm run package      # build + zip both targets
+npm run check:dist   # validate manifests, files and zips
+npm run bench        # synthetic scan benchmark
+npm run verify       # lint + coverage + package + package invariants
 ```
 
-The `.github/workflows/ci.yml` workflow runs lint, tests, builds and packaging on every push and pull
-request.
+The `.github/workflows/ci.yml` workflow runs lint, coverage, formatting, packaging, package
+validation, `web-ext lint` and `npm audit` on every push and pull request.
 
 ### Branch model
 
@@ -204,6 +220,7 @@ Please report vulnerabilities privately via GitHub Security Advisories. See [SEC
 ## Roadmap
 
 - [ ] Refine chat-list reflow when a hidden row sits in the middle of the list.
+- [ ] Add a Playwright end-to-end suite (extension + routed WhatsApp fixture).
 - [ ] Options page with per-surface toggles and an allowlist.
 - [ ] Firefox signing + AMO listing.
 - [ ] Chrome Web Store listing.

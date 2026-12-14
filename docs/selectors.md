@@ -148,7 +148,8 @@ marks `#main` and positions the local overlay over its bounding box.
 | Dialog root        | `[role="dialog"]`                                     | Hide backdrop       |
 | Conversation       | `#main`                                               | Overlay target      |
 | Conversation title | `[data-testid="conversation-info-header-chat-title"]` | Detect open AI chat |
-| Composer           | `[data-testid="conversation-compose-box-input"]`      | Debug only          |
+| Composer           | `[data-testid="conversation-compose-box-input"]`      | Skip link scans     |
+| Composer           | `[contenteditable="true"]`                            | Skip typing scans   |
 
 ## Debugging a missed element
 
@@ -185,11 +186,14 @@ the element's tag/ancestry are usually enough.
 
 1. Confirm the new hook is stable (role/aria/testid/id), not an obfuscated class.
 2. Add or adjust the selector in `src/content/adapters/whatsapp.js`.
-3. Add a fixture case in `test/engine.test.mjs` covering a false positive (e.g. "Museu").
-4. If the new surface should be hidden before the first scan, add a scoped rule to
+3. If the new surface is a **control** (button/link/menu item), add its container to
+   `chromeRoots`; otherwise the scoped control scan will not see it. Prefer stable containers over
+   scanning the whole `#app` (which re-scans every message link).
+4. Add a fixture case in `test/engine.test.mjs` covering a false positive (e.g. "Museu").
+5. If the new surface should be hidden before the first scan, add a scoped rule to
    `src/content/content.css` under `html[data-niac-enabled]`.
-5. Test against a live session **without accepting any AI consent prompt**.
-6. Update this document.
+6. Test against a live session **without accepting any AI consent prompt**.
+7. Update this document.
 
 ## What not to do
 

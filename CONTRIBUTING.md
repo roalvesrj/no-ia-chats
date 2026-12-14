@@ -24,6 +24,8 @@ script, a thin popup and a build that produces Firefox and Chromium packages fro
 
 ## Setup
 
+Requirements: **Node.js 22.22+** (or 24.15+/26).
+
 ```bash
 git clone https://github.com/roalvesrj/no-ia-chats.git
 cd no-ia-chats
@@ -40,12 +42,14 @@ Load `dist/chromium` in `chrome://extensions` or `dist/firefox/manifest.json` in
 
 ```bash
 npm run lint
-npm test
+npm run test:coverage
 npm run format:check
 npm run package
+npm run check:dist
 ```
 
-All four must pass. `npm run format` fixes formatting automatically.
+All five must pass. `npm run verify` runs the whole sequence. `npm run format` fixes formatting
+automatically.
 
 ## Commit messages
 
@@ -107,7 +111,8 @@ Live testing is valuable but risky:
 ## Pull request checklist
 
 - [ ] The change is scoped to Meta AI / Muse on WhatsApp Web (or has an approved issue).
-- [ ] `npm run lint`, `npm test`, `npm run format:check` and `npm run package` pass.
+- [ ] `npm run lint`, `npm run test:coverage`, `npm run format:check`, `npm run package` and
+      `npm run check:dist` pass.
 - [ ] False positives were considered and covered by a test when relevant.
 - [ ] Pause/restore was tested.
 - [ ] Selectors are documented in `docs/selectors.md`.
@@ -119,8 +124,9 @@ Live testing is valuable but risky:
 
 1. Move the `Unreleased` notes in `CHANGELOG.md` to the new version.
 2. Bump the version in `package.json` (the build copies it into the manifest).
-3. Merge `develop` into `main` after authorization.
-4. Tag `vX.Y.Z` and push the tag. The release workflow builds and attaches both zips.
-5. Publish to addons.mozilla.org and the Chrome Web Store when listings are ready.
+3. Run `npm run verify` and `npx --yes web-ext@latest lint --source-dir=dist/firefox`.
+4. Merge `develop` into `main` after authorization.
+5. Tag `vX.Y.Z` and push the tag. The release workflow builds and attaches both zips.
+6. Publish to addons.mozilla.org and the Chrome Web Store when listings are ready.
 
 Questions? Open a discussion/issue or mention `@roalvesrj`.

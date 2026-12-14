@@ -1,0 +1,31 @@
+{
+  "name": "no-ia-chats",
+  "version": "0.1.0",
+  "description": "Browser extension that removes Meta AI and Muse from WhatsApp Web.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:chromium": "node scripts/build.mjs --target=chromium",
+    "build:firefox": "node scripts/build.mjs --target=firefox",
+    "package": "node scripts/build.mjs --zip",
+    "test": "node --test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "icons": "python3 scripts/icons.py"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "fflate": "^0.8.4",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3"
+  }
+}

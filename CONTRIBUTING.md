@@ -38,6 +38,8 @@ npm run build
 Load `dist/chromium` in `chrome://extensions` or `dist/firefox/manifest.json` in
 `about:debugging#/runtime/this-firefox`.
 
+For E2E tests, install Playwright's Chromium once: `npx playwright install chromium`.
+
 ## Checks before opening a PR
 
 ```bash
@@ -46,9 +48,11 @@ npm run test:coverage
 npm run format:check
 npm run package
 npm run check:dist
+npm run test:e2e
 ```
 
-All five must pass. `npm run verify` runs the whole sequence. `npm run format` fixes formatting
+All six must pass. `npm run verify` runs the first five; `npm run test:e2e` builds the Chromium target
+and runs Playwright against a routed WhatsApp fixture. `npm run format` fixes formatting
 automatically.
 
 ## Commit messages
@@ -111,8 +115,8 @@ Live testing is valuable but risky:
 ## Pull request checklist
 
 - [ ] The change is scoped to Meta AI / Muse on WhatsApp Web (or has an approved issue).
-- [ ] `npm run lint`, `npm run test:coverage`, `npm run format:check`, `npm run package` and
-      `npm run check:dist` pass.
+- [ ] `npm run lint`, `npm run test:coverage`, `npm run format:check`, `npm run package`,
+      `npm run check:dist` and `npm run test:e2e` pass.
 - [ ] False positives were considered and covered by a test when relevant.
 - [ ] Pause/restore was tested.
 - [ ] Selectors are documented in `docs/selectors.md`.

@@ -34,16 +34,17 @@ flowchart LR
 
 ## Components
 
-| Path                               | Responsibility                                                                                                           |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `src/content/content.js`           | Entry point. Loads settings, creates the blocker, owns the `MutationObserver`, responds to the popup and forwards stats. |
-| `src/content/engine.js`            | Platform-agnostic scanning, tagging, link neutralization, conversation overlay and stats.                                |
-| `src/content/ai-names.js`          | Normalization and matching of AI names, labels and domains.                                                              |
-| `src/content/adapters/whatsapp.js` | Selectors and platform-specific title extraction.                                                                        |
-| `src/content/content.css`          | Reversible hiding rules, scoped to `html[data-niac-enabled]`.                                                            |
-| `src/background.js`                | Defaults on install and the per-tab badge counter.                                                                       |
-| `src/popup/*`                      | Toolbar UI: pause, link toggle, badge toggle, live count.                                                                |
-| `src/shared/browser.js`            | `browser.*` / `chrome.*` compatibility and settings helpers.                                                             |
+| Path                               | Responsibility                                                                                                                |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/content/content.js`           | Content-script bootstrap. Starts `initContent()` when a document exists.                                                      |
+| `src/content/controller.js`        | Entry controller. Loads settings, creates the blocker, owns the `MutationObserver`, responds to the popup and forwards stats. |
+| `src/content/engine.js`            | Platform-agnostic scanning, tagging, link neutralization, conversation overlay and stats.                                     |
+| `src/content/ai-names.js`          | Normalization and matching of AI names, labels and domains.                                                                   |
+| `src/content/adapters/whatsapp.js` | Selectors and platform-specific title extraction.                                                                             |
+| `src/content/content.css`          | Reversible hiding rules, scoped to `html[data-niac-enabled]`.                                                                 |
+| `src/background.js`                | Defaults on install and the per-tab badge counter.                                                                            |
+| `src/popup/*`                      | Toolbar UI: pause, link toggle, badge toggle, live count.                                                                     |
+| `src/shared/browser.js`            | `browser.*` / `chrome.*` compatibility and settings helpers.                                                                  |
 
 ## Why attributes instead of removal
 
@@ -233,5 +234,9 @@ The engine, CSS attributes and popup can be reused as-is.
   scan.
 - `npm run check:dist` validates both manifests, required files and zips; CI also runs
   `web-ext lint`.
+- `npm run test:e2e` loads the unpacked Chromium extension and routes `https://web.whatsapp.com/*` to
+  the fixture. It covers hiding, pause/restore, AI-link toggling, the overlay with focus/CTA and the
+  popup toggling real extension storage.
 - Live checks were performed against Firefox 162 and WhatsApp Web in December 2026 for Meta AI and
-  Muse. Screenshots from live checks contain personal data and are not committed.
+  Muse (the UI hiding and the overlay on a real conversation pane). Screenshots from live checks
+  contain personal data and are not committed.

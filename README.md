@@ -158,7 +158,8 @@ More details: [docs/architecture.md](docs/architecture.md).
 │   ├── background.js          # badge/storage wiring
 │   ├── background/badge.js    # testable badge controller
 │   ├── content/
-│   │   ├── content.js         # entry point: settings, observer, messaging
+│   │   ├── content.js         # content-script bootstrap
+│   │   ├── controller.js      # settings, observer, messaging
 │   │   ├── engine.js          # scanning / tagging / overlay logic
 │   │   ├── ai-names.js        # Meta AI / Muse names, labels and domains
 │   │   ├── adapters/          # per-platform rules (WhatsApp today)
@@ -169,6 +170,8 @@ More details: [docs/architecture.md](docs/architecture.md).
 │   └── icons/
 ├── test/                      # node:test + jsdom suite and fixtures
 ├── test-support/              # shared fakes/builders for tests
+├── e2e/                       # Playwright end-to-end suite
+├── playwright.config.mjs      # Playwright runner config
 ├── scripts/
 │   ├── build.mjs              # esbuild + manifest adaptation + zip
 │   ├── check-dist.mjs         # package/manifest invariants
@@ -182,6 +185,7 @@ More details: [docs/architecture.md](docs/architecture.md).
 ```bash
 npm test             # unit/integration tests (node:test + jsdom)
 npm run test:coverage
+npm run test:e2e     # Playwright E2E (builds Chromium target)
 npm run lint         # ESLint
 npm run format       # Prettier
 npm run build        # build both targets into dist/
@@ -191,8 +195,12 @@ npm run bench        # synthetic scan benchmark
 npm run verify       # lint + coverage + package + package invariants
 ```
 
+For the first E2E run locally, install Playwright's Chromium once:
+`npx playwright install chromium`. The E2E suite loads the unpacked extension and serves a
+WhatsApp-like fixture through `web.whatsapp.com`; it never touches a real account.
+
 The `.github/workflows/ci.yml` workflow runs lint, coverage, formatting, packaging, package
-validation, `web-ext lint` and `npm audit` on every push and pull request.
+validation, Playwright E2E, `web-ext lint` and `npm audit` on every push and pull request.
 
 ### Branch model
 
@@ -219,8 +227,8 @@ Please report vulnerabilities privately via GitHub Security Advisories. See [SEC
 
 ## Roadmap
 
+- [x] Add a Playwright end-to-end suite (extension + routed WhatsApp fixture).
 - [ ] Refine chat-list reflow when a hidden row sits in the middle of the list.
-- [ ] Add a Playwright end-to-end suite (extension + routed WhatsApp fixture).
 - [ ] Options page with per-surface toggles and an allowlist.
 - [ ] Firefox signing + AMO listing.
 - [ ] Chrome Web Store listing.

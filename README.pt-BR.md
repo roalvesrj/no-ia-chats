@@ -160,7 +160,8 @@ Mais detalhes: [docs/architecture.md](docs/architecture.md).
 │   ├── background.js          # ligação do badge/storage
 │   ├── background/badge.js    # controlador de badge testável
 │   ├── content/
-│   │   ├── content.js         # entrada: configurações, observer, mensagens
+│   │   ├── content.js         # bootstrap do content script
+│   │   ├── controller.js      # configurações, observer, mensagens
 │   │   ├── engine.js          # varredura / marcação / aviso
 │   │   ├── ai-names.js        # nomes, rótulos e domínios da Meta AI / Muse
 │   │   ├── adapters/          # regras por plataforma (WhatsApp hoje)
@@ -171,6 +172,8 @@ Mais detalhes: [docs/architecture.md](docs/architecture.md).
 │   └── icons/
 ├── test/                      # suíte node:test + jsdom e fixtures
 ├── test-support/              # fakes/builders compartilhados pelos testes
+├── e2e/                       # suíte end-to-end Playwright
+├── playwright.config.mjs      # configuração do runner Playwright
 ├── scripts/
 │   ├── build.mjs              # esbuild + adaptação do manifest + zip
 │   ├── check-dist.mjs         # invariantes de pacote/manifest
@@ -184,6 +187,7 @@ Mais detalhes: [docs/architecture.md](docs/architecture.md).
 ```bash
 npm test             # testes unitários/integração (node:test + jsdom)
 npm run test:coverage
+npm run test:e2e     # E2E Playwright (builda o alvo Chromium)
 npm run lint         # ESLint
 npm run format       # Prettier
 npm run build        # build dos dois alvos em dist/
@@ -193,8 +197,12 @@ npm run bench        # benchmark sintético de varredura
 npm run verify       # lint + coverage + package + invariantes
 ```
 
+Na primeira execução local do E2E, instale o Chromium do Playwright uma vez:
+`npx playwright install chromium`. A suíte E2E carrega a extensão descompactada e serve uma fixture
+parecida com o WhatsApp através de `web.whatsapp.com`; nunca toca em uma conta real.
+
 O workflow `.github/workflows/ci.yml` roda lint, cobertura, formatação, empacotamento, validação do
-pacote, `web-ext lint` e `npm audit` em cada push e pull request.
+pacote, E2E Playwright, `web-ext lint` e `npm audit` em cada push e pull request.
 
 ### Modelo de branches
 
@@ -221,8 +229,8 @@ Reporte vulnerabilidades em privado pelos GitHub Security Advisories. Veja [SECU
 
 ## Roadmap
 
+- [x] Adicionar suíte end-to-end com Playwright (extensão + fixture roteada do WhatsApp).
 - [ ] Refinar o reflow da lista quando uma linha oculta está no meio.
-- [ ] Adicionar suíte end-to-end com Playwright (extensão + fixture roteada do WhatsApp).
 - [ ] Página de opções com toggles por superfície e lista de permissões.
 - [ ] Assinatura no Firefox + publicação no AMO.
 - [ ] Publicação na Chrome Web Store.

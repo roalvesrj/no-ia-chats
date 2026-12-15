@@ -19,7 +19,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Scoped chrome/conversation scans, href caching and mutation routing to avoid full-document scans.
 - `test-support` fakes plus tests for content, popup, background and browser compatibility.
 - `scripts/check-dist.mjs` package validation and `scripts/bench.mjs` scan benchmark.
-- CI coverage, package validation, `web-ext lint` and dependency audit.
+- Playwright E2E suite loading the unpacked Chromium extension against a routed WhatsApp fixture.
+- CI coverage, package validation, Playwright E2E, `web-ext lint` and dependency audit.
 
 ### Changed
 

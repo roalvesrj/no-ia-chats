@@ -6,10 +6,27 @@ import { isAiChatTitle } from '../src/content/ai-names.js';
 import { createBlocker } from '../src/content/engine.js';
 import { createDom } from '../test-support/helpers.mjs';
 
-function setup({ enabled = true, blockLinks = true, messages = {} } = {}) {
+function setup({
+  enabled = true,
+  blockLinks = true,
+  hideNav = true,
+  hideChats = true,
+  hideDialogs = true,
+  hideOverlay = true,
+  allowlist = [],
+  messages = {},
+} = {}) {
   const dom = createDom();
   const doc = dom.window.document;
-  const state = { enabled, blockLinks };
+  const state = {
+    enabled,
+    blockLinks,
+    hideNav,
+    hideChats,
+    hideDialogs,
+    hideOverlay,
+    allowlist: [...allowlist],
+  };
   const changes = [];
 
   const blocker = createBlocker({
@@ -17,6 +34,11 @@ function setup({ enabled = true, blockLinks = true, messages = {} } = {}) {
     adapter: whatsapp,
     isEnabled: () => state.enabled,
     blockLinks: () => state.blockLinks,
+    hideNav: () => state.hideNav,
+    hideChats: () => state.hideChats,
+    hideDialogs: () => state.hideDialogs,
+    hideOverlay: () => state.hideOverlay,
+    allowlist: () => state.allowlist,
     messages: {
       overlayTitle: 'Blocked',
       overlayBody: 'Hidden',
@@ -301,6 +323,89 @@ test('emits stats only when they change', () => {
   assert.equal(changes.length, 1);
   blocker.scan();
   assert.equal(changes.length, 1);
+});
+
+test('reflows rows below hidden chats and clears on restore', () => {
+  const { doc, blocker, state } = setup();
+  blocker.scan();
+
+  const vida = doc.querySelector('[title="Vida"]').closest('[role="row"]');
+  const museu = doc.querySelector('[title="Museu"]').closest('[role="row"]');
+  const news = doc.querySelector('[title="Meta AI News"]').closest('[role="row"]');
+
+  assert.equal(vida.hasAttribute('data-niac-reflowed'), false);
+  assert.equal(museu.getAttribute('data-niac-reflowed'), '1');
+  assert.equal(museu.style.getPropertyValue('--niac-reflow-y'), '-152px');
+  assert.equal(news.style.getPropertyValue('--niac-reflow-y'), '-152px');
+
+  state.enabled = false;
+  blocker.scan();
+
+  assert.equal(doc.querySelectorAll('[data-niac-reflowed]').length, 0);
+  assert.equal(doc.querySelectorAll('[data-niac-row-height]').length, 0);
+  assert.equal(museu.style.getPropertyValue('--niac-reflow-y'), '');
+});
+
+test('does not hide allowlisted AI-like chat titles', () => {
+  const { doc, blocker } = setup({ allowlist: ['Muse'] });
+  blocker.scan();
+
+  const museRow = doc.querySelector('[title="Muse"]').closest('[role="row"]');
+  const metaRow = doc.querySelector('[title="Meta AI"]').closest('[role="row"]');
+  const museu = doc.querySelector('[title="Museu"]').closest('[role="row"]');
+
+  assert.equal(museRow.hasAttribute('data-niac-hidden'), false);
+  assert.equal(museRow.getAttribute('data-niac-allowed'), '1');
+  assert.equal(metaRow.hasAttribute('data-niac-hidden'), true);
+  assert.equal(museu.style.getPropertyValue('--niac-reflow-y'), '-76px');
+});
+
+test('per-surface flags skip only their own pass', () => {
+  const nav = setup({ hideNav: false });
+  nav.blocker.scan();
+  assert.equal(
+    nav.doc.querySelector('[aria-label="Meta AI"]').hasAttribute('data-niac-hidden'),
+    false,
+  );
+  assert.equal(
+    nav.doc
+      .querySelector('[title="Meta AI"]')
+      .closest('[role="row"]')
+      .hasAttribute('data-niac-hidden'),
+    true,
+  );
+
+  const chats = setup({ hideChats: false });
+  chats.blocker.scan();
+  assert.equal(
+    chats.doc
+      .querySelector('[title="Meta AI"]')
+      .closest('[role="row"]')
+      .hasAttribute('data-niac-hidden'),
+    false,
+  );
+  assert.equal(
+    chats.doc.querySelector('[aria-label="Meta AI"]').hasAttribute('data-niac-hidden'),
+    true,
+  );
+  assert.equal(chats.doc.querySelectorAll('[data-niac-reflowed]').length, 0);
+
+  const dialogs = setup({ hideDialogs: false });
+  dialogs.blocker.scan();
+  assert.equal(
+    dialogs.doc.querySelector('[role="dialog"]').hasAttribute('data-niac-hidden'),
+    false,
+  );
+
+  const overlay = setup({ hideOverlay: false });
+  const main = overlay.doc.querySelector('#main');
+  stubRect(main, { left: 0, top: 0, width: 300, height: 200 });
+  overlay.doc.querySelector('[data-testid="conversation-info-header-chat-title"]').textContent =
+    'Meta AI';
+  const stats = overlay.blocker.scan();
+  assert.equal(stats.aiChatOpen, false);
+  assert.equal(main.hasAttribute('data-niac-conversation-hidden'), false);
+  assert.equal(overlay.doc.getElementById('niac-blocked-overlay'), null);
 });
 
 test('title matching is exact enough for the conversation header', () => {

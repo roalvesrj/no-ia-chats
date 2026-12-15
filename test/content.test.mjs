@@ -105,6 +105,65 @@ test('the AI links setting restores and re-applies links', async () => {
   controller.destroy();
 });
 
+test('per-surface settings toggle independently and update root attributes', async () => {
+  const { doc, fake, controller } = await setup();
+  const navAi = doc.querySelector('[aria-label="Meta AI"]');
+  const metaRow = doc.querySelector('[title="Meta AI"]').closest('[role="row"]');
+
+  assert.equal(doc.documentElement.hasAttribute('data-niac-hide-nav'), true);
+  assert.equal(doc.documentElement.hasAttribute('data-niac-hide-chats'), true);
+
+  fake.listeners.settings?.({ hideNav: { newValue: false } }, 'sync');
+  assert.equal(doc.documentElement.hasAttribute('data-niac-hide-nav'), false);
+  assert.equal(navAi.hasAttribute('data-niac-hidden'), false);
+  assert.equal(metaRow.hasAttribute('data-niac-hidden'), true);
+
+  fake.listeners.settings?.(
+    { hideNav: { newValue: true }, hideChats: { newValue: false } },
+    'sync',
+  );
+  assert.equal(navAi.hasAttribute('data-niac-hidden'), true);
+  assert.equal(metaRow.hasAttribute('data-niac-hidden'), false);
+  assert.equal(doc.documentElement.hasAttribute('data-niac-hide-chats'), false);
+
+  fake.listeners.settings?.({ hideDialogs: { newValue: false } }, 'sync');
+  assert.equal(doc.querySelector('[role="dialog"]').hasAttribute('data-niac-hidden'), false);
+
+  controller.destroy();
+  assert.equal(doc.documentElement.hasAttribute('data-niac-hide-nav'), false);
+  assert.equal(doc.documentElement.hasAttribute('data-niac-hide-chats'), false);
+});
+
+test('the overlay surface can be disabled and allowlisted chats stay visible', async () => {
+  const { doc, fake, controller } = await setup();
+  const title = doc.querySelector('[data-testid="conversation-info-header-chat-title"]');
+
+  fake.listeners.settings?.({ hideOverlay: { newValue: false } }, 'sync');
+  title.textContent = 'Meta AI';
+  controller.blocker.scan();
+  assert.equal(doc.getElementById('niac-blocked-overlay'), null);
+  assert.equal(doc.querySelector('#main').hasAttribute('data-niac-conversation-hidden'), false);
+
+  fake.listeners.settings?.({ hideOverlay: { newValue: true } }, 'sync');
+  assert.ok(doc.getElementById('niac-blocked-overlay'));
+  title.textContent = 'Vida';
+  controller.blocker.scan();
+  assert.equal(doc.getElementById('niac-blocked-overlay'), null);
+
+  fake.listeners.settings?.({ allowlist: { newValue: ['Muse'] } }, 'sync');
+  const museRow = doc.querySelector('[title="Muse"]').closest('[role="row"]');
+  const metaRow = doc.querySelector('[title="Meta AI"]').closest('[role="row"]');
+  assert.equal(museRow.hasAttribute('data-niac-hidden'), false);
+  assert.equal(museRow.getAttribute('data-niac-allowed'), '1');
+  assert.equal(metaRow.hasAttribute('data-niac-hidden'), true);
+
+  fake.listeners.settings?.({ allowlist: { newValue: [] } }, 'sync');
+  assert.equal(museRow.hasAttribute('data-niac-hidden'), true);
+  assert.equal(museRow.hasAttribute('data-niac-allowed'), false);
+
+  controller.destroy();
+});
+
 test('new links inside the conversation are neutralized after a mutation', async () => {
   const { doc, controller } = await setup({ observe: true });
   const link = doc.createElement('a');

@@ -76,6 +76,19 @@ test('renders inactive status when there is no active tab', async () => {
   controller.destroy();
 });
 
+test('opens the options page from the popup', async () => {
+  const { doc, fake } = setup();
+  const controller = await initPopup({ doc, browserApi: fake.browserApi });
+
+  doc.getElementById('open-options').click();
+
+  assert.equal(
+    fake.calls.some(([kind]) => kind === 'openOptionsPage'),
+    true,
+  );
+  controller.destroy();
+});
+
 test('updates the counter from content stats messages', async () => {
   const { doc, fake } = setup();
   const controller = await initPopup({ doc, browserApi: fake.browserApi });

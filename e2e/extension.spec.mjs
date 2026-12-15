@@ -68,8 +68,16 @@ test('hides AI surfaces and restores them on pause', async () => {
     await expect(metaRow).toHaveAttribute('data-niac-hidden', 'chat');
     await expect(metaRow).toBeHidden();
     await expect(museRow).toBeHidden();
+    const museuRow = rowByTitle(page, 'Museu');
+    await expect(museuRow).toBeVisible();
+    await expect(museuRow).toHaveAttribute('data-niac-reflowed', '1');
+    await expect
+      .poll(() => museuRow.evaluate((element) => element.style.getPropertyValue('--niac-reflow-y')))
+      .toBe('-152px');
+    await expect
+      .poll(() => museuRow.evaluate((element) => getComputedStyle(element).translate))
+      .toContain('-152px');
     await expect(rowByTitle(page, 'Vida')).toBeVisible();
-    await expect(rowByTitle(page, 'Museu')).toBeVisible();
     await expect(rowByTitle(page, 'Meta AI News')).toBeVisible();
 
     await expect(askButton).toHaveAttribute('data-niac-hidden', 'control');
@@ -85,6 +93,7 @@ test('hides AI surfaces and restores them on pause', async () => {
     await expect(page.locator('html[data-niac-enabled]')).toHaveCount(0);
     await expect(page.locator('[data-niac-hidden]')).toHaveCount(0);
     await expect(page.locator('[data-niac-unlinked]')).toHaveCount(0);
+    await expect(page.locator('[data-niac-reflowed]')).toHaveCount(0);
     await expect(navAi).toBeVisible();
     await expect(navMuse).toBeVisible();
     await expect(metaRow).toBeVisible();
@@ -172,6 +181,58 @@ test('guards an AI conversation with a focused overlay and chat-list action', as
     await expect(main).not.toHaveAttribute('data-niac-conversation-hidden', /.*/);
     await expect(main).not.toHaveAttribute('aria-hidden', /.*/);
     await expect.poll(() => page.evaluate(() => document.querySelector('#main').inert)).toBe(false);
+  } finally {
+    await context.close();
+  }
+});
+
+test('options page toggles surfaces and manages the allowlist through real storage', async () => {
+  const { context, extensionId } = await launchExtension();
+
+  try {
+    const page = await openFixture(context);
+    const navAi = page.locator('button[aria-label="Meta AI"]');
+    const metaRow = rowByTitle(page, 'Meta AI');
+    const museRow = rowByTitle(page, 'Muse');
+    const dialog = page.locator('[role="dialog"]');
+
+    await expect(metaRow).toBeHidden();
+    await expect(museRow).toBeHidden();
+
+    const options = await context.newPage();
+    await options.goto(`chrome-extension://${extensionId}/options/options.html`);
+    await expect(options.locator('h1')).toBeVisible();
+    await expect(options.locator('#hideChats')).toBeChecked();
+    await expect(options.locator('#hideOverlay')).toBeChecked();
+
+    await options.locator('#hideChats').uncheck();
+    await expect(metaRow).toBeVisible();
+    await expect(museRow).toBeVisible();
+    await expect(navAi).toBeHidden();
+
+    await options.locator('#hideChats').check();
+    await expect(metaRow).toBeHidden();
+
+    await options.locator('#hideNav').uncheck();
+    await expect(navAi).toBeVisible();
+    await options.locator('#hideNav').check();
+    await expect(navAi).toBeHidden();
+
+    await options.locator('#hideDialogs').uncheck();
+    await expect(dialog).toBeVisible();
+    await options.locator('#hideDialogs').check();
+    await expect(dialog).toBeHidden();
+
+    await options.locator('#allowlist').fill('Muse');
+    await options.locator('#save-allowlist').click();
+    await expect(museRow).toBeVisible();
+    await expect(museRow).toHaveAttribute('data-niac-allowed', '1');
+    await expect(metaRow).toBeHidden();
+
+    await options.locator('#allowlist').fill('');
+    await options.locator('#save-allowlist').click();
+    await expect(museRow).toBeHidden();
+    await expect(museRow).not.toHaveAttribute('data-niac-allowed', /.*/);
   } finally {
     await context.close();
   }

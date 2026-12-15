@@ -70,16 +70,44 @@ test('loadSettings merges defaults and rejects values of the wrong type', async 
   const browserApi = {
     storage: {
       sync: {
-        get: async () => ({ enabled: 'nope', blockLinks: false, showBadge: null }),
+        get: async () => ({
+          enabled: 'nope',
+          blockLinks: false,
+          showBadge: null,
+          allowlist: ['Muse', 42, 'Meta AI'],
+        }),
       },
     },
   };
 
   assert.deepEqual(await loadSettings(browserApi), {
+    ...DEFAULTS,
     enabled: true,
     blockLinks: false,
     showBadge: true,
+    allowlist: ['Muse', 'Meta AI'],
   });
+});
+
+test('loadSettings migrates old storage by filling new settings with defaults', async () => {
+  const browserApi = {
+    storage: {
+      sync: {
+        get: async () => ({ enabled: false, blockLinks: true, showBadge: false }),
+      },
+    },
+  };
+
+  assert.deepEqual(await loadSettings(browserApi), {
+    ...DEFAULTS,
+    enabled: false,
+    showBadge: false,
+  });
+
+  const badAllowlist = {
+    storage: { sync: { get: async () => ({ allowlist: 'Muse' }) } },
+  };
+  assert.deepEqual((await loadSettings(badAllowlist)).allowlist, []);
 });
 
 test('onSettingsChanged only forwards sync/local changes and unsubscribes', () => {

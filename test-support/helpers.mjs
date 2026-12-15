@@ -47,6 +47,9 @@ export function createFakeBrowser({
     runtime: {
       id: 'test',
       getManifest: () => ({ version: '0.1.0' }),
+      openOptionsPage: () => {
+        calls.push(['openOptionsPage']);
+      },
       sendMessage: (message) => {
         calls.push(['message', message]);
         return Promise.resolve();

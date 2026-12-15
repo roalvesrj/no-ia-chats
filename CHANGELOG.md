@@ -20,7 +20,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `test-support` fakes plus tests for content, popup, background and browser compatibility.
 - `scripts/check-dist.mjs` package validation and `scripts/bench.mjs` scan benchmark.
 - Playwright E2E suite loading the unpacked Chromium extension against a routed WhatsApp fixture.
-- CI coverage, package validation, Playwright E2E, `web-ext lint` and dependency audit.
+- Options page with per-surface toggles (rail/buttons, chat list, dialogs, AI links, conversation
+  overlay) and an allowlist (up to 100 chat titles, exact normalized match) with automatic storage
+  migration from older settings.
+- Chat-list reflow via CSS `translate` + stored row height, closing the gap below hidden AI chats.
+- Store preparation docs: privacy policy (EN/PT-BR), listing copy and release checklist under
+  `docs/store/`; desktop-only Android decision documented.
+- Reproducible zip timestamps, `npm run build:dev` inline sourcemaps, Ruff config and
+  `requirements-dev.txt` for the icon script.
+- CI coverage, package validation, Playwright E2E, Python icon lint, scan benchmark, `web-ext lint`
+  and dependency audit.
 
 ### Changed
 

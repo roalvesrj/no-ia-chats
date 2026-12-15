@@ -39,6 +39,7 @@ Load `dist/chromium` in `chrome://extensions` or `dist/firefox/manifest.json` in
 `about:debugging#/runtime/this-firefox`.
 
 For E2E tests, install Playwright's Chromium once: `npx playwright install chromium`.
+Optional Python tooling (only for `scripts/icons.py` / Ruff): `pip install -r requirements-dev.txt ruff`.
 
 ## Checks before opening a PR
 
@@ -49,6 +50,7 @@ npm run format:check
 npm run package
 npm run check:dist
 npm run test:e2e
+ruff check scripts/icons.py && ruff format --check scripts/icons.py   # if Python touched
 ```
 
 All six must pass. `npm run verify` runs the first five; `npm run test:e2e` builds the Chromium target

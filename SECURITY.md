@@ -49,6 +49,8 @@ No AI Chats:
 - runs only on `https://web.whatsapp.com/*`;
 - makes no network requests;
 - contains no analytics, telemetry, remote code or `eval`;
-- stores only three booleans (`enabled`, `blockLinks`, `showBadge`) in browser storage.
+- stores only extension preferences (`enabled`, surface switches, `showBadge`) and the optional
+  allowlist of chat titles the user typed, in browser extension storage. The allowlist is never sent
+  to the developer or any third party.
 
 If you observe anything that contradicts this, treat it as a security report.

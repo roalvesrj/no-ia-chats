@@ -64,6 +64,11 @@ Important details:
 
 Selector used: `#pane-side [role="row"]`, title via `[data-testid="cell-frame-title"] span[title]`.
 
+After hiding a row, the engine stores its height in `data-niac-row-height` and shifts rows below it
+with `data-niac-reflowed` + `--niac-reflow-y` (CSS `translate` property). Allowlisted rows get
+`data-niac-allowed` and are excluded from the anti-flash `:has()` hide rule. The engine never relies
+on obfuscated classes for any of this.
+
 ## Empty state / intro panel
 
 When no chat is open, WhatsApp renders `section[data-testid="intro-panel"]`. Its action tiles include

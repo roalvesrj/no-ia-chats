@@ -42,11 +42,16 @@ Everything is reversible: pause the extension and the original UI comes back.
 
 - **Sidebar cleanup** — removes the Meta AI and Muse entries from WhatsApp's navigation rail.
 - **Chat list cleanup** — removes Meta AI and Muse rows from the chat list as they render.
+- **Chat-list reflow** — rows below a hidden AI chat shift up using the CSS `translate` property, so
+  no blank gap is left in the list (and React's inline `transform` keeps working).
 - **Empty state cleanup** — removes the "Perguntar à Meta AI" / "Ask Meta AI" action tile.
 - **Dialog guard** — hides the Meta AI consent/promo dialog when WhatsApp shows it.
 - **Conversation guard** — if an AI chat is opened anyway, the right pane is replaced by a local
   overlay with a keyboard-accessible action; the rest of WhatsApp (including the chat list) stays
   usable.
+- **Per-surface settings + allowlist** — options page to toggle rail/buttons, chat list, dialogs, AI
+  links and the conversation overlay independently, plus an allowlist for real chats whose titles
+  happen to be "Muse" or "Meta AI".
 - **Link handling** — links to `meta.ai`, `muse.ai`, `ai.meta.com` and `metaai.com` are hidden in the
   app chrome and made inert inside messages (message text is preserved).
 - **One-click pause** — disabling the extension restores every hidden element immediately.
@@ -118,8 +123,14 @@ This writes `dist/no-ia-chats-<version>-chromium.zip` and
 1. Open [web.whatsapp.com](https://web.whatsapp.com/).
 2. Click the No AI Chats icon in the toolbar.
 3. Use the master switch to pause/restore protection; toggle AI links and the counter badge.
-4. If an AI conversation is somehow opened, the right pane shows a "conversation blocked" panel.
+4. Open **Settings** from the popup (or the extension's options page) to control each surface and
+   manage the allowlist (one chat title per line; exact normalized match).
+5. If an AI conversation is somehow opened, the right pane shows a "conversation blocked" panel.
    Pick any chat from the left list to continue.
+
+Changes in the options page are saved automatically (the allowlist has an explicit save button) and
+apply to open WhatsApp Web tabs immediately. Existing settings from older versions are migrated by
+merging with defaults; no data is discarded.
 
 ## How it works
 
@@ -160,11 +171,14 @@ More details: [docs/architecture.md](docs/architecture.md).
 │   ├── content/
 │   │   ├── content.js         # content-script bootstrap
 │   │   ├── controller.js      # settings, observer, messaging
-│   │   ├── engine.js          # scanning / tagging / overlay logic
+│   │   ├── engine.js          # scanning / tagging / reflow / allowlist
+│   │   ├── overlay.js         # blocked-conversation panel
+│   │   ├── constants.js       # data-* attribute names
 │   │   ├── ai-names.js        # Meta AI / Muse names, labels and domains
 │   │   ├── adapters/          # per-platform rules (WhatsApp today)
-│   │   └── content.css        # reversible hiding rules
+│   │   └── content.css        # reversible hiding/reflow rules
 │   ├── popup/                 # toolbar UI (testable controller + view)
+│   ├── options/               # settings page (surfaces + allowlist)
 │   ├── shared/browser.js      # Firefox/Chromium compatibility layer
 │   ├── _locales/              # en, pt_BR
 │   └── icons/
@@ -175,8 +189,9 @@ More details: [docs/architecture.md](docs/architecture.md).
 ├── scripts/
 │   ├── build.mjs              # esbuild + manifest adaptation + zip
 │   ├── check-dist.mjs         # package/manifest invariants
-│   └── bench.mjs              # synthetic scan benchmark
-├── docs/                      # architecture, selectors, assets
+│   ├── bench.mjs              # synthetic scan benchmark
+│   └── icons.py               # dev-only icon generator (Pillow)
+├── docs/                      # architecture, selectors, assets, store docs
 └── .github/                   # CI, release, issue templates
 ```
 
@@ -189,7 +204,8 @@ npm run test:e2e     # Playwright E2E (builds Chromium target)
 npm run lint         # ESLint
 npm run format       # Prettier
 npm run build        # build both targets into dist/
-npm run package      # build + zip both targets
+npm run build:dev    # non-minified build with inline sourcemaps (debug)
+npm run package      # build + zip both targets (reproducible timestamps)
 npm run check:dist   # validate manifests, files and zips
 npm run bench        # synthetic scan benchmark
 npm run verify       # lint + coverage + package + package invariants
@@ -198,6 +214,9 @@ npm run verify       # lint + coverage + package + package invariants
 For the first E2E run locally, install Playwright's Chromium once:
 `npx playwright install chromium`. The E2E suite loads the unpacked extension and serves a
 WhatsApp-like fixture through `web.whatsapp.com`; it never touches a real account.
+
+Python tooling is optional and only used by `scripts/icons.py` / Ruff:
+`pip install -r requirements-dev.txt ruff` (generated icons are committed).
 
 The `.github/workflows/ci.yml` workflow runs lint, coverage, formatting, packaging, package
 validation, Playwright E2E, `web-ext lint` and `npm audit` on every push and pull request.
@@ -228,8 +247,9 @@ Please report vulnerabilities privately via GitHub Security Advisories. See [SEC
 ## Roadmap
 
 - [x] Add a Playwright end-to-end suite (extension + routed WhatsApp fixture).
-- [ ] Refine chat-list reflow when a hidden row sits in the middle of the list.
-- [ ] Options page with per-surface toggles and an allowlist.
+- [x] Refine chat-list reflow when a hidden row sits in the middle of the list.
+- [x] Options page with per-surface toggles and an allowlist.
+- [x] Prepare store listing copy, privacy policy and release checklist (`docs/store/`).
 - [ ] Firefox signing + AMO listing.
 - [ ] Chrome Web Store listing.
 - [ ] Instagram DMs adapter.

@@ -42,11 +42,16 @@ Tudo é reversível: pause a extensão e a interface original volta.
 
 - **Barra lateral limpa** — remove as entradas Meta AI e Muse da barra de navegação do WhatsApp.
 - **Lista de conversas limpa** — remove as linhas Meta AI e Muse conforme são renderizadas.
+- **Reflow da lista** — linhas abaixo de uma conversa de IA oculta sobem usando a propriedade CSS
+  `translate`, sem deixar buraco na lista (e sem brigar com o `transform` inline do React).
 - **Tela vazia limpa** — remove o botão "Perguntar à Meta AI" / "Ask Meta AI".
 - **Proteção de diálogos** — oculta o popup de consentimento/promoção da Meta AI.
 - **Proteção de conversas** — se uma conversa de IA for aberta mesmo assim, o painel direito é
   substituído por um aviso local com ação acessível por teclado; o resto do WhatsApp (inclusive a
   lista) continua utilizável.
+- **Configurações por superfície + allowlist** — página de opções para ligar/desligar barra/botões,
+  lista de conversas, diálogos, links de IA e o aviso de conversa separadamente, além de uma allowlist
+  para conversas reais chamadas "Muse" ou "Meta AI".
 - **Tratamento de links** — links para `meta.ai`, `muse.ai`, `ai.meta.com` e `metaai.com` são
   ocultados na interface e neutralizados dentro de mensagens (o texto da mensagem é preservado).
 - **Pausa em um clique** — desativar a extensão restaura imediatamente tudo o que estava oculto.
@@ -119,8 +124,14 @@ pastas prontas para carregar.
 1. Abra [web.whatsapp.com](https://web.whatsapp.com/).
 2. Clique no ícone do No AI Chats na barra de ferramentas.
 3. Use a chave principal para pausar/restaurar a proteção; ajuste links de IA e o contador.
-4. Se uma conversa de IA abrir de algum jeito, o painel direito mostra "conversa bloqueada". Escolha
+4. Abra **Configurações** no popup (ou a página de opções da extensão) para controlar cada superfície
+   e gerenciar a allowlist (um título de conversa por linha; correspondência exata normalizada).
+5. Se uma conversa de IA abrir de algum jeito, o painel direito mostra "conversa bloqueada". Escolha
    qualquer conversa na lista da esquerda para continuar.
+
+Alterações na página de opções são salvas automaticamente (a allowlist tem botão de salvar) e valem
+na hora para abas abertas do WhatsApp Web. Configurações antigas são migradas por merge com os
+padrões; nada é descartado.
 
 ## Como funciona
 
@@ -162,11 +173,14 @@ Mais detalhes: [docs/architecture.md](docs/architecture.md).
 │   ├── content/
 │   │   ├── content.js         # bootstrap do content script
 │   │   ├── controller.js      # configurações, observer, mensagens
-│   │   ├── engine.js          # varredura / marcação / aviso
+│   │   ├── engine.js          # varredura / marcação / reflow / allowlist
+│   │   ├── overlay.js         # painel de conversa bloqueada
+│   │   ├── constants.js       # nomes dos atributos data-*
 │   │   ├── ai-names.js        # nomes, rótulos e domínios da Meta AI / Muse
 │   │   ├── adapters/          # regras por plataforma (WhatsApp hoje)
-│   │   └── content.css        # regras reversíveis de ocultação
+│   │   └── content.css        # regras reversíveis de ocultação/reflow
 │   ├── popup/                 # interface da barra (controlador testável + view)
+│   ├── options/               # página de configurações (superfícies + allowlist)
 │   ├── shared/browser.js      # camada de compatibilidade Firefox/Chromium
 │   ├── _locales/              # en, pt_BR
 │   └── icons/
@@ -177,8 +191,9 @@ Mais detalhes: [docs/architecture.md](docs/architecture.md).
 ├── scripts/
 │   ├── build.mjs              # esbuild + adaptação do manifest + zip
 │   ├── check-dist.mjs         # invariantes de pacote/manifest
-│   └── bench.mjs              # benchmark sintético de varredura
-├── docs/                      # arquitetura, seletores, assets
+│   ├── bench.mjs              # benchmark sintético de varredura
+│   └── icons.py               # gerador de ícones dev-only (Pillow)
+├── docs/                      # arquitetura, seletores, assets, docs de loja
 └── .github/                   # CI, release, templates de issue
 ```
 
@@ -191,7 +206,8 @@ npm run test:e2e     # E2E Playwright (builda o alvo Chromium)
 npm run lint         # ESLint
 npm run format       # Prettier
 npm run build        # build dos dois alvos em dist/
-npm run package      # build + zip dos dois alvos
+npm run build:dev    # build sem minificar com sourcemaps inline (debug)
+npm run package      # build + zip dos dois alvos (timestamps reproduzíveis)
 npm run check:dist   # valida manifests, arquivos e zips
 npm run bench        # benchmark sintético de varredura
 npm run verify       # lint + coverage + package + invariantes
@@ -200,6 +216,9 @@ npm run verify       # lint + coverage + package + invariantes
 Na primeira execução local do E2E, instale o Chromium do Playwright uma vez:
 `npx playwright install chromium`. A suíte E2E carrega a extensão descompactada e serve uma fixture
 parecida com o WhatsApp através de `web.whatsapp.com`; nunca toca em uma conta real.
+
+O tooling Python é opcional e só serve para `scripts/icons.py` / Ruff:
+`pip install -r requirements-dev.txt ruff` (os ícones gerados são commitados).
 
 O workflow `.github/workflows/ci.yml` roda lint, cobertura, formatação, empacotamento, validação do
 pacote, E2E Playwright, `web-ext lint` e `npm audit` em cada push e pull request.
@@ -230,8 +249,9 @@ Reporte vulnerabilidades em privado pelos GitHub Security Advisories. Veja [SECU
 ## Roadmap
 
 - [x] Adicionar suíte end-to-end com Playwright (extensão + fixture roteada do WhatsApp).
-- [ ] Refinar o reflow da lista quando uma linha oculta está no meio.
-- [ ] Página de opções com toggles por superfície e lista de permissões.
+- [x] Refinar o reflow da lista quando uma linha oculta está no meio.
+- [x] Página de opções com toggles por superfície e allowlist.
+- [x] Preparar textos de loja, política de privacidade e checklist de release (`docs/store/`).
 - [ ] Assinatura no Firefox + publicação no AMO.
 - [ ] Publicação na Chrome Web Store.
 - [ ] Adaptador para Direct do Instagram.

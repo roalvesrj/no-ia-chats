@@ -26,4 +26,16 @@ export default [
       },
     },
   },
+  {
+    files: ['e2e/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+        chrome: 'readonly',
+      },
+    },
+  },
 ];

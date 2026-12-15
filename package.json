@@ -12,6 +12,7 @@
     "build": "node scripts/build.mjs",
     "build:chromium": "node scripts/build.mjs --target=chromium",
     "build:firefox": "node scripts/build.mjs --target=firefox",
+    "build:dev": "node scripts/build.mjs --dev",
     "package": "node scripts/build.mjs --zip",
     "test": "node --test",
     "test:coverage": "node --test --experimental-test-coverage",

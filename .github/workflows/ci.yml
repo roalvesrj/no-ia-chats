@@ -17,7 +17,7 @@ jobs:
   checks:
     name: Lint, test and package
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -46,6 +46,12 @@ jobs:
 
       - name: Validate package invariants
         run: npm run check:dist
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run test:e2e
 
       - name: Lint Firefox package
         run: npx --yes web-ext@latest lint --source-dir=dist/firefox

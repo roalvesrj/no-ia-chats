@@ -18,27 +18,51 @@ html[data-niac-enabled] [data-niac-conversation-hidden] > * {
 }
 
 /*
+ * Hidden chat rows are display:none, but WhatsApp positions rows with an
+ * inline transform: translateY(...). The individual `translate` property is
+ * combined with that transform, so rows below a hidden AI chat shift up
+ * without fighting React's inline style.
+ */
+html[data-niac-enabled] [data-niac-reflowed] {
+  translate: 0 var(--niac-reflow-y, 0px) !important;
+}
+
+/*
  * Anti-flash rules. They hide known AI entry points before the first scan,
  * using the hooks verified against WhatsApp Web (aria-label and chat titles).
  * Browsers without :has() simply ignore the chat-row rules.
  */
-html[data-niac-enabled] [data-navbar-item][aria-label='Meta AI' i],
-html[data-niac-enabled] [data-navbar-item][aria-label='Muse' i],
-html[data-niac-enabled] [data-navbar-item][aria-label='Muse AI' i],
-html[data-niac-enabled] [data-navbar-item][aria-label='Meta IA' i],
-html[data-niac-enabled]
-  #pane-side
-  [role='row']:has([data-testid='cell-frame-title'] span[title='Meta AI' i]),
-html[data-niac-enabled]
-  #pane-side
-  [role='row']:has([data-testid='cell-frame-title'] span[title='Muse' i]),
-html[data-niac-enabled]
-  #pane-side
-  [role='row']:has([data-testid='cell-frame-title'] span[title='Muse AI' i]),
-html[data-niac-enabled]
-  #pane-side
-  [role='row']:has([data-testid='cell-frame-title'] span[title='Meta IA' i]) {
+html[data-niac-enabled][data-niac-hide-nav] [data-navbar-item][aria-label='Meta AI' i],
+html[data-niac-enabled][data-niac-hide-nav] [data-navbar-item][aria-label='Muse' i],
+html[data-niac-enabled][data-niac-hide-nav] [data-navbar-item][aria-label='Muse AI' i],
+html[data-niac-enabled][data-niac-hide-nav] [data-navbar-item][aria-label='Meta IA' i] {
   display: none !important;
+}
+
+html[data-niac-enabled][data-niac-hide-chats]
+  #pane-side
+  [role='row']:not([data-niac-allowed]):has(
+    [data-testid='cell-frame-title'] span[title='Meta AI' i]
+  ),
+html[data-niac-enabled][data-niac-hide-chats]
+  #pane-side
+  [role='row']:not([data-niac-allowed]):has([data-testid='cell-frame-title'] span[title='Muse' i]),
+html[data-niac-enabled][data-niac-hide-chats]
+  #pane-side
+  [role='row']:not([data-niac-allowed]):has(
+    [data-testid='cell-frame-title'] span[title='Muse AI' i]
+  ),
+html[data-niac-enabled][data-niac-hide-chats]
+  #pane-side
+  [role='row']:not([data-niac-allowed]):has(
+    [data-testid='cell-frame-title'] span[title='Meta IA' i]
+  ) {
+  display: none !important;
+}
+
+/* An allowlisted chat with an AI-like name must never be hidden. */
+html[data-niac-enabled][data-niac-hide-chats] #pane-side [role='row'][data-niac-allowed] {
+  display: block !important;
 }
 
 #niac-blocked-overlay button:hover {

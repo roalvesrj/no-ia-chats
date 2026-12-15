@@ -9,8 +9,13 @@ export const api = globalThis.browser ?? globalThis.chrome ?? null;
 
 export const DEFAULTS = Object.freeze({
   enabled: true,
+  hideNav: true,
+  hideChats: true,
+  hideDialogs: true,
   blockLinks: true,
+  hideOverlay: true,
   showBadge: true,
+  allowlist: [],
 });
 
 export function storageGet(defaults, browserApi = api) {
@@ -73,7 +78,18 @@ export async function loadSettings(browserApi = api) {
   const settings = { ...DEFAULTS };
 
   for (const key of Object.keys(DEFAULTS)) {
-    if (typeof stored[key] === typeof DEFAULTS[key]) settings[key] = stored[key];
+    const fallback = DEFAULTS[key];
+    const value = stored[key];
+
+    if (Array.isArray(fallback)) {
+      if (Array.isArray(value)) {
+        settings[key] = value.filter((item) => typeof item === 'string');
+      } else {
+        settings[key] = [...fallback];
+      }
+    } else if (typeof value === typeof fallback) {
+      settings[key] = value;
+    }
   }
 
   return settings;

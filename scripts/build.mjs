@@ -14,7 +14,10 @@ const GECKO_ID = 'no-ia-chats@roalvesrj.github.io';
 const args = process.argv.slice(2);
 const targetArg = args.find((arg) => arg.startsWith('--target='))?.split('=')[1];
 const shouldZip = args.includes('--zip');
+const isDev = args.includes('--dev');
 const targets = targetArg ? [targetArg] : TARGETS;
+// Local 1980-01-01 00:00 keeps the DOS timestamp identical in every timezone.
+const ZIP_MTIME = new Date(1980, 0, 1, 0, 0, 0);
 
 if (targets.some((target) => !TARGETS.includes(target))) {
   console.error(`Unknown target. Use one of: ${TARGETS.join(', ')}`);
@@ -88,14 +91,15 @@ async function buildTarget(target) {
       content: path.join(SRC, 'content/content.js'),
       background: path.join(SRC, 'background.js'),
       'popup/popup': path.join(SRC, 'popup/popup.js'),
+      'options/options': path.join(SRC, 'options/options.js'),
     },
     outdir: outDir,
     bundle: true,
     format: 'iife',
     platform: 'browser',
     target: browserTarget(target),
-    minify: true,
-    sourcemap: false,
+    minify: !isDev,
+    sourcemap: isDev ? 'inline' : false,
     logLevel: 'warning',
     legalComments: 'none',
   });
@@ -104,6 +108,8 @@ async function buildTarget(target) {
     fs.copyFile(path.join(SRC, 'content/content.css'), path.join(outDir, 'content.css')),
     fs.copyFile(path.join(SRC, 'popup/popup.html'), path.join(outDir, 'popup/popup.html')),
     fs.copyFile(path.join(SRC, 'popup/popup.css'), path.join(outDir, 'popup/popup.css')),
+    fs.copyFile(path.join(SRC, 'options/options.html'), path.join(outDir, 'options/options.html')),
+    fs.copyFile(path.join(SRC, 'options/options.css'), path.join(outDir, 'options/options.css')),
     copyRecursive(path.join(SRC, 'icons'), path.join(outDir, 'icons')),
     copyRecursive(path.join(SRC, '_locales'), path.join(outDir, '_locales')),
     fs.copyFile(path.join(ROOT, 'LICENSE'), path.join(outDir, 'LICENSE')),
@@ -122,7 +128,7 @@ async function buildTarget(target) {
 
   if (shouldZip) {
     const zipName = `no-ia-chats-${version}-${target}.zip`;
-    const zipped = zipSync(await collectFiles(outDir), { level: 9 });
+    const zipped = zipSync(await collectFiles(outDir), { level: 9, mtime: ZIP_MTIME });
     await fs.writeFile(path.join(DIST, zipName), zipped);
     console.log(`packaged dist/${zipName} (${(zipped.byteLength / 1024).toFixed(1)} KiB)`);
   }

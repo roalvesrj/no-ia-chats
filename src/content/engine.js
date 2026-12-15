@@ -1,16 +1,29 @@
-import { isAiChatTitle, isAiDomain, isAiLabel } from './ai-names.js';
+import { isAiChatTitle, isAiDomain, isAiLabel, normalizeText } from './ai-names.js';
+import {
+  ALLOWED_ATTR,
+  CONVERSATION_HIDDEN_ATTR,
+  ENABLED_ATTR,
+  HIDDEN_ATTR,
+  REFLOW_ATTR,
+  ROW_HEIGHT_ATTR,
+  UNLINKED_ATTR,
+} from './constants.js';
+import { createOverlayController } from './overlay.js';
 
-export const HIDDEN_ATTR = 'data-niac-hidden';
-export const UNLINKED_ATTR = 'data-niac-unlinked';
-export const ENABLED_ATTR = 'data-niac-enabled';
-export const CONVERSATION_HIDDEN_ATTR = 'data-niac-conversation-hidden';
-export const OVERLAY_ID = 'niac-blocked-overlay';
+export {
+  ALLOWED_ATTR,
+  CONVERSATION_HIDDEN_ATTR,
+  ENABLED_ATTR,
+  HIDDEN_ATTR,
+  OVERLAY_ID,
+  REFLOW_ATTR,
+  ROW_HEIGHT_ATTR,
+  UNLINKED_ATTR,
+} from './constants.js';
 
 const PREV_ARIA_ATTR = 'data-niac-prev-aria-hidden';
 const PREV_INERT_ATTR = 'data-niac-prev-inert';
 const PREV_TABINDEX_ATTR = 'data-niac-prev-tabindex';
-const OVERLAY_TITLE_ID = 'niac-overlay-title';
-const OVERLAY_BODY_ID = 'niac-overlay-body';
 
 const DEFAULT_MESSAGES = {
   overlayTitle: 'AI conversation blocked',
@@ -33,6 +46,11 @@ export function createBlocker({
   adapter,
   isEnabled = () => true,
   blockLinks = () => true,
+  hideNav = () => true,
+  hideChats = () => true,
+  hideDialogs = () => true,
+  hideOverlay = () => true,
+  allowlist = () => [],
   messages = {},
   language = '',
   onChange = () => {},
@@ -40,7 +58,7 @@ export function createBlocker({
   if (!adapter) throw new Error('createBlocker requires an adapter');
 
   const labels = { ...DEFAULT_MESSAGES, ...messages };
-  let overlay = null;
+  const overlay = createOverlayController({ doc, adapter, labels, language });
   let lastStatsKey = '';
   let linkHrefCache = new WeakMap();
 
@@ -88,8 +106,17 @@ export function createBlocker({
     return list.filter((root) => !list.some((other) => other !== root && other.contains(root)));
   }
 
+  function normalizedAllowlist() {
+    const values = Array.isArray(allowlist()) ? allowlist() : [];
+    return new Set(values.map((title) => normalizeText(title)).filter(Boolean));
+  }
+
   function scanChats(main) {
+    if (!hideChats()) return;
+
+    const allowed = normalizedAllowlist();
     const scope = doc.querySelector(adapter.chatList) || doc;
+
     for (const candidate of scope.querySelectorAll(adapter.chatItem)) {
       if (!candidate.isConnected) continue;
       if (candidate.matches('[role="listitem"]') && candidate.querySelector('[role="row"]')) {
@@ -98,13 +125,92 @@ export function createBlocker({
       if (candidate.closest(`[${HIDDEN_ATTR}]`)) continue;
 
       const title = adapter.getChatTitle(candidate);
-      if (!title || !isAiChatTitle(title)) continue;
+      if (!title) continue;
 
-      hide(candidate.closest(adapter.chatItem) || candidate, 'chat', main);
+      const target = candidate.closest(adapter.chatItem) || candidate;
+      if (!isAiChatTitle(title)) {
+        target.removeAttribute(ALLOWED_ATTR);
+        continue;
+      }
+
+      if (allowed.has(normalizeText(title))) {
+        target.setAttribute(ALLOWED_ATTR, '1');
+        continue;
+      }
+
+      target.removeAttribute(ALLOWED_ATTR);
+      const rect = target.getBoundingClientRect();
+      const height = rect.height || parseFloat(target.style?.height || '') || 0;
+      if (height > 0) {
+        const rounded = String(Math.round(height));
+        if (target.getAttribute(ROW_HEIGHT_ATTR) !== rounded) {
+          target.setAttribute(ROW_HEIGHT_ATTR, rounded);
+        }
+      }
+      hide(target, 'chat', main);
+    }
+  }
+
+  function reflowChats() {
+    const scope = doc.querySelector(adapter.chatList);
+    if (!scope) return;
+
+    if (!hideChats()) {
+      for (const row of scope.querySelectorAll(`[${REFLOW_ATTR}]`)) {
+        row.removeAttribute(REFLOW_ATTR);
+        row.style?.removeProperty('--niac-reflow-y');
+      }
+      return;
+    }
+
+    const rows = [];
+    const seen = new Set();
+
+    for (const candidate of scope.querySelectorAll(adapter.chatItem)) {
+      if (!candidate.isConnected) continue;
+      if (candidate.matches('[role="listitem"]') && candidate.querySelector('[role="row"]')) {
+        continue;
+      }
+      const row = candidate.closest(adapter.chatItem) || candidate;
+      if (seen.has(row)) continue;
+      seen.add(row);
+      rows.push(row);
+    }
+
+    let offset = 0;
+    for (const row of rows) {
+      if (row.getAttribute(HIDDEN_ATTR) === 'chat') {
+        const stored = Number(row.getAttribute(ROW_HEIGHT_ATTR)) || 0;
+        const inline = parseFloat(row.style?.height || '') || 0;
+        offset += stored || inline;
+        if (row.hasAttribute(REFLOW_ATTR)) row.removeAttribute(REFLOW_ATTR);
+        if (row.style?.getPropertyValue('--niac-reflow-y')) {
+          row.style.removeProperty('--niac-reflow-y');
+        }
+        continue;
+      }
+
+      if (offset > 0) {
+        const shift = `-${offset}px`;
+        if (
+          row.getAttribute(REFLOW_ATTR) !== '1' ||
+          row.style?.getPropertyValue('--niac-reflow-y') !== shift
+        ) {
+          row.setAttribute(REFLOW_ATTR, '1');
+          row.style?.setProperty('--niac-reflow-y', shift);
+        }
+      } else {
+        if (row.hasAttribute(REFLOW_ATTR)) row.removeAttribute(REFLOW_ATTR);
+        if (row.style?.getPropertyValue('--niac-reflow-y')) {
+          row.style.removeProperty('--niac-reflow-y');
+        }
+      }
     }
   }
 
   function scanControls(main) {
+    if (!hideNav()) return;
+
     const seen = new Set();
 
     for (const root of getChromeRoots()) {
@@ -112,7 +218,7 @@ export function createBlocker({
         if (seen.has(element)) continue;
         seen.add(element);
         if (!element.isConnected || isInside(element, main)) continue;
-        if (overlay && overlay.contains(element)) continue;
+        if (overlay.contains(element)) continue;
         if (element.closest(`[${HIDDEN_ATTR}]`)) continue;
 
         const name = controlName(element);
@@ -122,6 +228,8 @@ export function createBlocker({
   }
 
   function scanDialogs(main) {
+    if (!hideDialogs()) return;
+
     for (const popup of doc.querySelectorAll(adapter.aiDialogs.join(','))) {
       if (!popup.isConnected || popup.closest(`[${HIDDEN_ATTR}]`)) continue;
       const text = (popup.textContent || '').replace(/\s+/g, ' ').trim();
@@ -204,148 +312,6 @@ export function createBlocker({
     return Boolean(title && isAiChatTitle(title));
   }
 
-  function positionOverlay(main) {
-    if (!overlay) return;
-
-    if (!main) {
-      overlay.style.display = 'none';
-      return;
-    }
-
-    const rect = main.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1) {
-      overlay.style.display = 'none';
-      return;
-    }
-
-    overlay.style.display = 'flex';
-    overlay.style.left = `${Math.round(rect.left)}px`;
-    overlay.style.top = `${Math.round(rect.top)}px`;
-    overlay.style.width = `${Math.round(rect.width)}px`;
-    overlay.style.height = `${Math.round(rect.height)}px`;
-  }
-
-  function focusFirstChat() {
-    const rows = doc.querySelectorAll(`${adapter.chatList} [role="row"]:not([${HIDDEN_ATTR}])`);
-
-    for (const row of rows) {
-      if (!row.isConnected) continue;
-      const target =
-        row.querySelector('[tabindex="0"]') ||
-        row.querySelector('[role="gridcell"][tabindex]') ||
-        row.querySelector('[tabindex]') ||
-        row;
-
-      if (typeof target.focus === 'function') {
-        target.focus();
-        return;
-      }
-    }
-  }
-
-  function createOverlay() {
-    const wrapper = doc.createElement('div');
-    wrapper.id = OVERLAY_ID;
-    wrapper.setAttribute('role', 'alert');
-    wrapper.setAttribute('aria-labelledby', OVERLAY_TITLE_ID);
-    wrapper.setAttribute('aria-describedby', OVERLAY_BODY_ID);
-    wrapper.tabIndex = -1;
-    if (language) wrapper.lang = language;
-    wrapper.style.cssText = [
-      'position:fixed',
-      'display:flex',
-      'align-items:center',
-      'justify-content:center',
-      'z-index:2147483646',
-      'background:#0b141a',
-      'color:#e9edef',
-      'font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif',
-      'padding:24px',
-      'box-sizing:border-box',
-    ].join(';');
-
-    const card = doc.createElement('div');
-    card.style.cssText = 'max-width:430px;width:100%;text-align:center;background:#0b141a;';
-
-    const mark = doc.createElement('div');
-    mark.setAttribute('aria-hidden', 'true');
-    mark.style.cssText =
-      'width:58px;height:58px;border-radius:50%;border:3px solid #f43f5e;position:relative;margin:0 auto 20px;box-sizing:border-box;';
-    const bar = doc.createElement('span');
-    bar.style.cssText =
-      'position:absolute;left:6px;top:24px;width:40px;height:4px;border-radius:2px;background:#f43f5e;transform:rotate(-45deg);';
-    mark.append(bar);
-
-    const badge = doc.createElement('p');
-    badge.textContent = 'No AI Chats';
-    badge.style.cssText =
-      'margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#25d366;';
-
-    const title = doc.createElement('h2');
-    title.id = OVERLAY_TITLE_ID;
-    title.textContent = labels.overlayTitle;
-    title.style.cssText = 'margin:0 0 10px;font-size:22px;line-height:1.25;font-weight:700;';
-
-    const body = doc.createElement('p');
-    body.id = OVERLAY_BODY_ID;
-    body.textContent = labels.overlayBody;
-    body.style.cssText = 'margin:0;color:#8696a0;font-size:14px;line-height:1.55;';
-
-    const action = doc.createElement('button');
-    action.type = 'button';
-    action.setAttribute('data-niac-action', 'chats');
-    action.textContent = labels.overlayAction;
-    action.style.cssText = [
-      'margin-top:20px',
-      'border:0',
-      'border-radius:10px',
-      'padding:10px 16px',
-      'background:#25d366',
-      'color:#0b141a',
-      'font-size:14px',
-      'font-weight:700',
-      'font-family:inherit',
-      'cursor:pointer',
-    ].join(';');
-    action.addEventListener('click', focusFirstChat);
-
-    card.append(mark, badge, title, body, action);
-    wrapper.append(card);
-    return wrapper;
-  }
-
-  function focusOverlay(main) {
-    if (!overlay || overlay.style.display === 'none') return;
-    if (doc.activeElement === overlay) return;
-
-    const active = doc.activeElement;
-    const shouldFocus =
-      !active ||
-      active === doc.body ||
-      active === doc.documentElement ||
-      isInside(active, main) ||
-      Boolean(active.closest?.(`[${HIDDEN_ATTR}]`));
-
-    if (shouldFocus) overlay.focus({ preventScroll: true });
-  }
-
-  function ensureOverlay(main) {
-    if (!doc.body) return;
-    if (!overlay) {
-      overlay = createOverlay();
-      doc.body.append(overlay);
-    }
-    positionOverlay(main);
-    focusOverlay(main);
-  }
-
-  function removeOverlay({ restoreFocus = true } = {}) {
-    const hadFocus = Boolean(overlay && overlay.contains(doc.activeElement));
-    overlay?.remove();
-    overlay = null;
-    if (hadFocus && restoreFocus) focusFirstChat();
-  }
-
   function restoreAttribute(element, attribute, storeAttribute) {
     const previous = element.getAttribute(storeAttribute);
     if (previous === null || previous === '') element.removeAttribute(attribute);
@@ -361,7 +327,7 @@ export function createBlocker({
       main.setAttribute('aria-hidden', 'true');
       main.inert = true;
     }
-    ensureOverlay(main);
+    overlay.ensure(main);
   }
 
   function closeConversation(main) {
@@ -371,12 +337,18 @@ export function createBlocker({
       main.inert = main.getAttribute(PREV_INERT_ATTR) === 'true';
       main.removeAttribute(PREV_INERT_ATTR);
     }
-    removeOverlay();
+    overlay.remove();
   }
 
   function syncConversation(main) {
+    if (!hideOverlay()) {
+      if (main) closeConversation(main);
+      else overlay.remove();
+      return false;
+    }
+
     if (!main) {
-      removeOverlay();
+      overlay.remove();
       return false;
     }
 
@@ -421,8 +393,19 @@ export function createBlocker({
       element.removeAttribute(PREV_INERT_ATTR);
     }
 
+    for (const row of doc.querySelectorAll(`[${REFLOW_ATTR}]`)) {
+      row.removeAttribute(REFLOW_ATTR);
+      row.style?.removeProperty('--niac-reflow-y');
+    }
+    for (const element of doc.querySelectorAll(`[${ROW_HEIGHT_ATTR}]`)) {
+      element.removeAttribute(ROW_HEIGHT_ATTR);
+    }
+    for (const element of doc.querySelectorAll(`[${ALLOWED_ATTR}]`)) {
+      element.removeAttribute(ALLOWED_ATTR);
+    }
+
     restoreLinks();
-    removeOverlay();
+    overlay.remove();
 
     const current = stats();
     emit(current);
@@ -436,6 +419,7 @@ export function createBlocker({
     const main = findMain();
 
     scanChats(main);
+    reflowChats();
     scanControls(main);
     scanDialogs(main);
     scanLinks(main, includeConversationLinks);
@@ -447,7 +431,7 @@ export function createBlocker({
   }
 
   function reposition() {
-    positionOverlay(findMain());
+    overlay.position(findMain());
   }
 
   return { scan, restore, stats, reposition, isAiConversationOpen };

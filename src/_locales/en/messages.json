@@ -70,6 +70,9 @@
   "loadError": {
     "message": "Could not load settings. Using defaults."
   },
+  "moreSettings": {
+    "message": "Settings"
+  },
   "footerSource": {
     "message": "Source"
   },
@@ -93,5 +96,71 @@
   },
   "overlayAction": {
     "message": "Go to my chats"
+  },
+  "optionsTitle": {
+    "message": "No AI Chats — Settings"
+  },
+  "optionsHeading": {
+    "message": "Settings"
+  },
+  "optionsSubtitle": {
+    "message": "Choose what No AI Chats hides on WhatsApp Web."
+  },
+  "sectionGeneral": {
+    "message": "General"
+  },
+  "sectionSurfaces": {
+    "message": "Surfaces"
+  },
+  "hideNavLabel": {
+    "message": "Rail and buttons"
+  },
+  "hideNavHint": {
+    "message": "Hide Meta AI and Muse buttons, menu items and the “Ask Meta AI” tile."
+  },
+  "hideChatsLabel": {
+    "message": "Chat list"
+  },
+  "hideChatsHint": {
+    "message": "Hide Meta AI and Muse conversations from the chat list."
+  },
+  "hideDialogsLabel": {
+    "message": "AI dialogs"
+  },
+  "hideDialogsHint": {
+    "message": "Hide Meta AI consent and promo dialogs."
+  },
+  "hideOverlayLabel": {
+    "message": "AI conversation overlay"
+  },
+  "hideOverlayHint": {
+    "message": "Cover an open Meta AI conversation with a blocked panel and keyboard action."
+  },
+  "sectionAllowlist": {
+    "message": "Allowlist"
+  },
+  "allowlistHint": {
+    "message": "One chat title per line. Chats with these exact titles are never hidden, even if they are called Meta AI or Muse."
+  },
+  "allowlistLabel": {
+    "message": "Allowed chat titles"
+  },
+  "allowlistPlaceholder": {
+    "message": "Muse\nMeta AI"
+  },
+  "saveAllowlist": {
+    "message": "Save allowlist"
+  },
+  "allowlistSaved": {
+    "message": "Allowlist saved."
+  },
+  "statusSaved": {
+    "message": "Settings saved."
+  },
+  "allowlistLimit": {
+    "message": "Allowlist is limited to 100 chat titles."
+  },
+  "optionsFooterNote": {
+    "message": "Switches are saved automatically. The allowlist is saved with the button."
   }
 }

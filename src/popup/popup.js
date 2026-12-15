@@ -140,6 +140,19 @@ export async function initPopup({ doc = globalThis.document, browserApi = api } 
     cleanups.push(() => input.removeEventListener('change', onChange));
   }
 
+  const openOptions = $('#open-options');
+  if (openOptions) {
+    const onOpenOptions = () => {
+      try {
+        browserApi?.runtime?.openOptionsPage?.();
+      } catch {
+        // Options page unavailable in this context.
+      }
+    };
+    openOptions.addEventListener('click', onOpenOptions);
+    cleanups.push(() => openOptions.removeEventListener('click', onOpenOptions));
+  }
+
   cleanups.push(
     onRuntimeMessage((message, sender) => {
       if (message?.type !== 'NIAC_STATS') return false;

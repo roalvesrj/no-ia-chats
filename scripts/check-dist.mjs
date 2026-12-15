@@ -17,6 +17,9 @@ const REQUIRED_FILES = [
   'popup/popup.html',
   'popup/popup.js',
   'popup/popup.css',
+  'options/options.html',
+  'options/options.js',
+  'options/options.css',
   'icons/icon-16.png',
   'icons/icon-32.png',
   'icons/icon-48.png',
@@ -48,6 +51,8 @@ async function checkTarget(target) {
   expectEqual(manifest.manifest_version, 3, `${target}: manifest V3`);
   expectEqual(manifest.permissions, ['storage'], `${target}: permissions`);
   expectEqual(manifest.default_locale, 'en', `${target}: default locale`);
+  expectEqual(manifest.options_ui?.page, 'options/options.html', `${target}: options page`);
+  expectEqual(manifest.options_ui?.open_in_tab, true, `${target}: options open in tab`);
 
   expectEqual(manifest.content_scripts?.length, 1, `${target}: content_scripts count`);
   const script = manifest.content_scripts[0];

@@ -8,7 +8,8 @@ import {
   sendRuntimeMessage,
 } from '../shared/browser.js';
 import { whatsapp } from './adapters/whatsapp.js';
-import { createBlocker, ENABLED_ATTR } from './engine.js';
+import { ENABLED_ATTR, HIDE_CHATS_ATTR, HIDE_NAV_ATTR } from './constants.js';
+import { createBlocker } from './engine.js';
 
 const SCAN_DELAY = 250;
 
@@ -27,7 +28,7 @@ export async function initContent({
 } = {}) {
   if (!doc?.documentElement) throw new Error('document unavailable');
 
-  const settings = { ...DEFAULTS };
+  const settings = { ...DEFAULTS, allowlist: [...DEFAULTS.allowlist] };
   const cleanups = [];
   let blocker;
   let observer = null;
@@ -35,6 +36,7 @@ export async function initContent({
   let scanTimer;
   let needsConversationLinks = true;
   let lastPublishedKey = '';
+  let suspended = false;
 
   const messages = {
     overlayTitle: getMessage('overlayTitle', 'AI conversation blocked', browserApi),
@@ -48,6 +50,8 @@ export async function initContent({
   const language = browserApi?.i18n?.getUILanguage?.() || doc.documentElement.lang || 'en';
 
   function publish(current) {
+    if (suspended) return;
+
     const key = `${current.total}|${current.aiChatOpen}`;
     if (key === lastPublishedKey) return;
     lastPublishedKey = key;
@@ -67,12 +71,16 @@ export async function initContent({
     publish(current);
   }
 
-  function scanNow(includeConversationLinks = needsConversationLinks) {
+  function clearScheduled() {
     if (scanTimer) {
       clearTimeout(scanTimer);
       scanTimer = undefined;
     }
     scheduled = false;
+  }
+
+  function scanNow(includeConversationLinks = needsConversationLinks) {
+    clearScheduled();
     needsConversationLinks = false;
     blocker?.scan({ includeConversationLinks });
   }
@@ -83,6 +91,14 @@ export async function initContent({
     if (scheduled) return;
     scheduled = true;
     scanTimer = setTimeout(() => scanNow(), SCAN_DELAY);
+  }
+
+  function applySurfaceAttrs() {
+    const root = doc.documentElement;
+    if (settings.hideNav) root.setAttribute(HIDE_NAV_ATTR, '');
+    else root.removeAttribute(HIDE_NAV_ATTR);
+    if (settings.hideChats) root.setAttribute(HIDE_CHATS_ATTR, '');
+    else root.removeAttribute(HIDE_CHATS_ATTR);
   }
 
   function mutationsTouchConversation(records) {
@@ -137,25 +153,36 @@ export async function initContent({
   function applySettings(next) {
     Object.assign(settings, next);
 
-    if (!settings.enabled) {
-      scanNow();
-      disconnectObserver();
+    const structural = Object.keys(next).some((key) => key !== 'showBadge');
+
+    if (!structural) {
+      if (!settings.enabled) return;
+
+      const before = blocker.stats();
+      const after = blocker.scan({ includeConversationLinks: true });
+      if (before.total === after.total && before.aiChatOpen === after.aiChatOpen) {
+        publishForced(after);
+      }
       return;
     }
 
-    connectObserver();
-    const before = blocker.stats();
-    const after = blocker.scan({ includeConversationLinks: true });
+    clearScheduled();
+    needsConversationLinks = true;
+    applySurfaceAttrs();
 
-    // The badge needs a refresh even when the hidden count did not change
-    // (e.g. the user toggled "Counter badge").
-    if (
-      'showBadge' in next &&
-      before.total === after.total &&
-      before.aiChatOpen === after.aiChatOpen
-    ) {
-      publishForced(after);
+    suspended = true;
+    blocker.restore();
+    if (settings.enabled) {
+      connectObserver();
+      blocker.scan({ includeConversationLinks: true });
+    } else {
+      disconnectObserver();
     }
+    suspended = false;
+
+    const current = blocker.stats();
+    if ('showBadge' in next) publishForced(current);
+    else publish(current);
   }
 
   try {
@@ -164,8 +191,7 @@ export async function initContent({
     // Keep defaults if storage is unavailable (e.g. private browsing).
   }
 
-  // Enable anti-flash CSS before the first scan. If protection is paused,
-  // restore() removes the attribute again.
+  applySurfaceAttrs();
   doc.documentElement.setAttribute(ENABLED_ATTR, '');
 
   blocker = createBlocker({
@@ -173,6 +199,11 @@ export async function initContent({
     adapter,
     isEnabled: () => settings.enabled,
     blockLinks: () => settings.blockLinks,
+    hideNav: () => settings.hideNav,
+    hideChats: () => settings.hideChats,
+    hideDialogs: () => settings.hideDialogs,
+    hideOverlay: () => settings.hideOverlay,
+    allowlist: () => settings.allowlist,
     messages,
     language,
     onChange: publish,
@@ -220,9 +251,11 @@ export async function initContent({
     settings,
     destroy() {
       disconnectObserver();
-      if (scanTimer) clearTimeout(scanTimer);
+      clearScheduled();
       for (const cleanup of cleanups) cleanup();
       blocker.restore();
+      doc.documentElement.removeAttribute(HIDE_NAV_ATTR);
+      doc.documentElement.removeAttribute(HIDE_CHATS_ATTR);
     },
   };
 }

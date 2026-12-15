@@ -47,11 +47,21 @@ jobs:
       - name: Validate package invariants
         run: npm run check:dist
 
+      - name: Benchmark scan (informational)
+        run: npm run bench
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
       - name: End-to-end tests
         run: npm run test:e2e
+
+      - name: Lint and run Python icon generator
+        run: |
+          pip install --quiet ruff==0.17.7 -r requirements-dev.txt
+          ruff check scripts/icons.py
+          ruff format --check scripts/icons.py
+          python3 scripts/icons.py
 
       - name: Lint Firefox package
         run: npx --yes web-ext@latest lint --source-dir=dist/firefox

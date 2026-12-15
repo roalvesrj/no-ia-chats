@@ -142,6 +142,9 @@ export function createBlocker({
 
   function restoreLinks() {
     for (const link of doc.querySelectorAll(`[${UNLINKED_ATTR}]`)) restoreLink(link);
+    for (const element of doc.querySelectorAll(`[${HIDDEN_ATTR}="link"]`)) {
+      element.removeAttribute(HIDDEN_ATTR);
+    }
     linkHrefCache = new WeakMap();
   }
 
@@ -290,6 +293,7 @@ export function createBlocker({
 
     const action = doc.createElement('button');
     action.type = 'button';
+    action.setAttribute('data-niac-action', 'chats');
     action.textContent = labels.overlayAction;
     action.style.cssText = [
       'margin-top:20px',

@@ -117,6 +117,23 @@ test('the links setting disables AI link handling and restores previous links', 
   assert.equal(doc.getElementById('message-link').getAttribute('tabindex'), null);
 });
 
+test('turning the links setting off restores chrome links too', () => {
+  const { doc, blocker, state } = setup();
+  blocker.scan();
+  assert.equal(doc.getElementById('promo').hasAttribute('data-niac-hidden'), true);
+  assert.equal(doc.getElementById('message-link').hasAttribute('data-niac-unlinked'), true);
+
+  state.blockLinks = false;
+  blocker.scan();
+  assert.equal(doc.getElementById('promo').hasAttribute('data-niac-hidden'), false);
+  assert.equal(doc.getElementById('message-link').hasAttribute('data-niac-unlinked'), false);
+
+  state.blockLinks = true;
+  blocker.scan();
+  assert.equal(doc.getElementById('promo').hasAttribute('data-niac-hidden'), true);
+  assert.equal(doc.getElementById('message-link').hasAttribute('data-niac-unlinked'), true);
+});
+
 test('partial scans can skip conversation links until the conversation changes', () => {
   const { doc, blocker } = setup();
   blocker.scan({ includeConversationLinks: false });
@@ -152,6 +169,7 @@ test('shows a reversible overlay when an AI conversation is open', () => {
   assert.equal(overlay.style.width, '300px');
   assert.equal(doc.activeElement, overlay);
   assert.equal(overlay.querySelector('button').textContent, 'Go to chats');
+  assert.ok(overlay.querySelector('[data-niac-action="chats"]'));
 
   overlay.querySelector('button').click();
   assert.equal(doc.activeElement, doc.querySelector('#pane-side [role="row"] [role="gridcell"]'));

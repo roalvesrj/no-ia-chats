@@ -1,6 +1,6 @@
 {
   "name": "no-ia-chats",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Browser extension that removes Meta AI and Muse from WhatsApp Web.",
   "private": true,
   "type": "module",

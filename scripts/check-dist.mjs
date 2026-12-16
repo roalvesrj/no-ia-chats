@@ -67,6 +67,11 @@ async function checkTarget(target) {
     const gecko = manifest.browser_specific_settings?.gecko;
     expect(gecko, 'firefox: gecko settings missing');
     expectEqual(gecko.strict_min_version, '140.0', 'firefox: strict_min_version');
+    expectEqual(
+      manifest.browser_specific_settings?.gecko_android?.strict_min_version,
+      '142.0',
+      'firefox: gecko_android strict_min_version',
+    );
     expectEqual(gecko.id, 'no-ia-chats@roalvesrj.github.io', 'firefox: gecko id');
     expectEqual(
       gecko.data_collection_permissions?.required,

@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-16
+
+### Fixed
+
+- Declared `browser_specific_settings.gecko_android.strict_min_version` as `142.0` so
+  `data_collection_permissions` passes AMO validation for Firefox for Android without raising the
+  Firefox desktop minimum (still 140+), clearing the last `web-ext lint` warning.
+
 ## [0.1.0] - 2026-12-16
 
 First public release.

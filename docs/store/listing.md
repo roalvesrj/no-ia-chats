@@ -2,18 +2,18 @@
 
 ## Metadata
 
-| Field                     | Value                                                                                   |
-| ------------------------- | --------------------------------------------------------------------------------------- |
-| Name                      | No AI Chats                                                                             |
-| Short description (EN)    | Removes Meta AI and Muse from WhatsApp Web: buttons, chats, links and AI conversations. |
-| Short description (PT-BR) | Remove Meta AI e Muse do WhatsApp Web: botões, conversas, links e chats de IA.          |
-| Category                  | Productivity                                                                            |
-| Languages                 | English, Português (Brasil)                                                             |
-| License                   | Apache-2.0                                                                              |
-| Homepage / source         | https://github.com/roalvesrj/no-ia-chats                                                |
-| Support                   | https://github.com/roalvesrj/no-ia-chats/issues                                         |
-| Privacy policy            | https://github.com/roalvesrj/no-ia-chats/blob/main/docs/store/privacy-policy.md         |
-| Platforms                 | WhatsApp Web on desktop Firefox 140+ and Chromium 109+                                  |
+| Field                     | Value                                                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Name                      | No AI Chats                                                                                                             |
+| Short description (EN)    | Removes Meta AI and Muse from WhatsApp Web: buttons, chats, links and AI conversations.                                 |
+| Short description (PT-BR) | Remove Meta AI e Muse do WhatsApp Web: botões, conversas, links e chats de IA.                                          |
+| Category                  | Productivity                                                                                                            |
+| Languages                 | English, Português (Brasil)                                                                                             |
+| License                   | Apache-2.0                                                                                                              |
+| Homepage / source         | https://github.com/roalvesrj/no-ia-chats                                                                                |
+| Support                   | https://github.com/roalvesrj/no-ia-chats/issues                                                                         |
+| Privacy policy            | https://github.com/roalvesrj/no-ia-chats/blob/main/docs/store/privacy-policy.md                                         |
+| Platforms                 | WhatsApp Web on desktop Firefox 140+ and Chromium 109+; manifest Android minimum 142 (not officially tested on Android) |
 
 ## Detailed description (EN)
 
@@ -67,8 +67,9 @@ number or personal chat is used.
 The store listing may use these files for both locales; for an English listing, regenerate with
 `locale: 'en-US'` in `scripts/screenshots.mjs` if desired.
 
-## Android decision
+## Android declarations
 
-Desktop-only for 0.1.x. No `gecko_android` settings are declared and the extension is not tested on
-Firefox for Android. `web-ext lint` therefore emits one Android-only warning about
-`data_collection_permissions`; it is expected and documented in the release checklist.
+The tested target is the WhatsApp Web desktop experience. `browser_specific_settings.gecko_android`
+declares `strict_min_version: "142.0"` because `data_collection_permissions` is only supported on
+Firefox for Android 142+, while desktop Firefox keeps its 140 minimum. The extension is not officially
+tested on Firefox for Android, but `web-ext lint` reports 0 errors and 0 warnings with this manifest.

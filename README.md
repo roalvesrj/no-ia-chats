@@ -4,7 +4,7 @@
 
 **English** · [Português (BR)](README.pt-BR.md)
 
-[![CI](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml)
+[![CI](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-25d366.svg)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 [![Firefox](https://img.shields.io/badge/Firefox-140%2B-ff7139.svg)](https://www.mozilla.org/firefox/)
@@ -190,6 +190,7 @@ More details: [docs/architecture.md](docs/architecture.md).
 │   ├── build.mjs              # esbuild + manifest adaptation + zip
 │   ├── check-dist.mjs         # package/manifest invariants
 │   ├── bench.mjs              # synthetic scan benchmark
+│   ├── screenshots.mjs        # sanitized store screenshots from mock fixture
 │   └── icons.py               # dev-only icon generator (Pillow)
 ├── docs/                      # architecture, selectors, assets, store docs
 └── .github/                   # CI, release, issue templates
@@ -208,6 +209,7 @@ npm run build:dev    # non-minified build with inline sourcemaps (debug)
 npm run package      # build + zip both targets (reproducible timestamps)
 npm run check:dist   # validate manifests, files and zips
 npm run bench        # synthetic scan benchmark
+npm run screenshots  # regenerate docs/store/screenshots from the mock fixture
 npm run verify       # lint + coverage + package + package invariants
 ```
 
@@ -243,6 +245,16 @@ Never paste phone numbers, message contents or QR codes in a public issue.
 ## Security
 
 Please report vulnerabilities privately via GitHub Security Advisories. See [SECURITY.md](SECURITY.md).
+
+## Store preparation
+
+- [Privacy policy](docs/store/privacy-policy.md) (EN/PT-BR) — no data collection, no network.
+- [Listing copy and permission justification](docs/store/listing.md).
+- [Sanitized screenshots](docs/store/screenshots/) generated from a local mock fixture.
+- [Release checklist](docs/store/release-checklist.md).
+
+Packages: `dist/no-ia-chats-<version>-firefox.zip` (upload/sign via addons.mozilla.org) and
+`dist/no-ia-chats-<version>-chromium.zip` (Chrome Web Store).
 
 ## Roadmap
 

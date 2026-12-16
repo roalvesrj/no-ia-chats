@@ -37,10 +37,12 @@ requires explicit owner authorization.
 - [ ] README/PT-BR badges and requirements match the manifest.
 - [ ] `docs/store/privacy-policy.md` published on the `main` branch URL.
 - [ ] Listing copy reviewed (`docs/store/listing.md`).
-- [ ] Store screenshots captured with fake/redacted chats (no personal data).
+- [x] Store screenshots captured with fake/redacted chats (no personal data):
+      `docs/store/screenshots/{whatsapp-web,overlay,options}.png`.
 - [ ] Firefox: sign via AMO (`web-ext sign` or AMO upload) / temporary load check.
 - [ ] Chrome Web Store: zip upload, permission justification, privacy practices form, screenshots.
-- [ ] Android decision: desktop-only for 0.1.x (documented; no `gecko_android` claim).
+- [x] Android decision: desktop-only for 0.1.x (documented; no `gecko_android` claim).
+- [ ] Required store credentials: AMO API key/secret and Chrome Web Store developer account.
 
 ## 4. Release (only after owner authorization)
 

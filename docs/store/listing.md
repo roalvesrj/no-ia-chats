@@ -54,17 +54,18 @@ Não oficial. Sem vínculo com a Meta.
   the DOM locally to tag/hide AI elements and makes no network requests.
 - No remote code, no `eval`, no analytics.
 
-## Screenshot plan (sanitized)
+## Screenshots (sanitized, committed)
 
-Capture at 1280×800 with fake chats only (fixture or redacted account) and no personal data:
+All are **1280×800** PNGs generated from the local mock fixture
+(`docs/store/screenshot-fixture.html`) through `npm run screenshots`; no real account, phone
+number or personal chat is used.
 
-1. Popup with protection active and a non-zero count.
-2. Options page showing per-surface switches and allowlist.
-3. WhatsApp Web sidebar without Meta AI/Muse and chat list without AI chats (fixture/mock).
-4. Overlay “AI conversation blocked” on a mock conversation pane, with focus ring.
-5. Paused state showing the UI restored.
+- `docs/store/screenshots/whatsapp-web.png` — mock chat list with AI rows removed and reflow applied.
+- `docs/store/screenshots/overlay.png` — blocked-conversation overlay with keyboard action.
+- `docs/store/screenshots/options.png` — options page in pt-BR (dark).
 
-An actual account must never be used for store screenshots; use the E2E fixture or a mock page.
+The store listing may use these files for both locales; for an English listing, regenerate with
+`locale: 'en-US'` in `scripts/screenshots.mjs` if desired.
 
 ## Android decision
 

@@ -7,55 +7,58 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-16
+
+First public release.
+
 ### Added
 
-- Firefox and Chromium builds from a single Manifest V3 codebase.
-- Popup with master switch, AI link toggle, badge toggle and live handled-item counter.
-- English and Brazilian Portuguese localization.
-- Accessible conversation overlay: focus management, own language, labelled/described content and
-  a keyboard action to jump to the chat list.
-- Light-theme WCAG AA contrast, 24 px switches, 320 px reflow, atomic live stats and reduced-motion
-  support.
-- Scoped chrome/conversation scans, href caching and mutation routing to avoid full-document scans.
-- `test-support` fakes plus tests for content, popup, background and browser compatibility.
-- `scripts/check-dist.mjs` package validation and `scripts/bench.mjs` scan benchmark.
-- Playwright E2E suite loading the unpacked Chromium extension against a routed WhatsApp fixture.
-- Options page with per-surface toggles (rail/buttons, chat list, dialogs, AI links, conversation
-  overlay) and an allowlist (up to 100 chat titles, exact normalized match) with automatic storage
-  migration from older settings.
-- Chat-list reflow via CSS `translate` + stored row height, closing the gap below hidden AI chats.
-- Store preparation docs: privacy policy (EN/PT-BR), listing copy and release checklist under
-  `docs/store/`; desktop-only Android decision documented.
-- Reproducible zip timestamps, `npm run build:dev` inline sourcemaps, Ruff config and
-  `requirements-dev.txt` for the icon script.
-- CI coverage, package validation, Playwright E2E, Python icon lint, scan benchmark, `web-ext lint`
-  and dependency audit.
+- Firefox 140+ and Chromium 109+ builds from a single Manifest V3 codebase.
+- Removes the Meta AI and Muse entries from the WhatsApp Web navigation rail.
+- Removes Meta AI and Muse conversations from the chat list, with row reflow (`translate` + stored
+  row height) so rows below close the gap.
+- Removes the “Ask Meta AI” / “Perguntar à Meta AI” empty-state tile and related menu items.
+- Hides the Meta AI consent/promo dialog and its backdrop.
+- Replaces an open Meta AI or Muse conversation with a local, keyboard-accessible overlay; original
+  `aria-hidden`/`inert` values are restored when it closes.
+- Hides AI links in app chrome (`meta.ai`, `muse.ai`, `ai.meta.com`, `metaai.com`) and neutralizes
+  links inside messages while preserving the message text. Turning the option off restores all
+  links, including chrome links hidden previously.
+- Reversible pause/restore, anti-flash stylesheet and optional per-tab badge counter.
+- Scoped chrome/conversation scanning, href caching, composer-aware mutation routing and 250 ms
+  debounce to avoid full-document scans on long chats.
+- Popup with master switch, AI links toggle, badge toggle, live handled-item counter and Settings
+  link.
+- Options page with independent per-surface toggles (rail/buttons, chat list, dialogs, AI links,
+  conversation overlay) and an allowlist (up to 100 chat titles, exact normalized match) with
+  automatic migration from older storage.
+- English and Brazilian Portuguese UI.
+- WCAG AA contrast in light/dark themes, focus management, atomic live status, 24 px switches,
+  1280 px/320 px reflow and reduced-motion support.
+- Reproducible zip timestamps, `npm run build:dev` inline sourcemaps, deterministic ordered archives.
+- Optional Python tooling: refactored `scripts/icons.py` (typed functions, `main()`), Ruff config
+  (`pyproject.toml`) and `requirements-dev.txt` (Pillow).
+- Unit/integration tests (`node:test` + jsdom, 63 tests), Playwright E2E suite (5 tests) and
+  synthetic scan benchmark.
+- CI: lint, coverage, formatting, packaging, package invariant checks, Playwright E2E, benchmark,
+  Python icon lint/generation, `web-ext lint`, `npm audit`.
+- Store preparation under `docs/store/`: privacy policy (EN/PT-BR), listing copy, release checklist
+  and sanitized 1280×800 screenshots generated from a local mock fixture.
+- Verified against live WhatsApp Web (Firefox 162, December 2026) for Meta AI and Muse, including UI
+  hiding, pause/restore and overlay on a real conversation pane.
 
 ### Changed
 
-- Minimum development Node is now 22.22+ (24.15+/26 supported), matching jsdom 31 and ESLint 10.
-- Firefox minimum is now 140+, matching `data_collection_permissions`.
-- The counter now reads “handled items” because neutralized links count too.
+- Minimum development Node is 22.22+ (24.15+/26 supported), matching jsdom 31 and ESLint 10.
+- Firefox minimum is 140+, matching `data_collection_permissions`.
+- The toolbar counter reads “handled items” because neutralized links count too.
+- Desktop-only for 0.1.x; Firefox for Android is not targeted (the Android-only `web-ext lint`
+  warning is expected and documented).
 
 ### Fixed
 
-- Turning AI links off now restores links that were already neutralized.
-- Pausing disconnects the mutation observer; enabling reconnects it.
 - Duplicate stats messages and unhandled async failures in content/background/popup.
-- Original `aria-hidden`/`inert` values are restored when an AI conversation closes.
+- Pausing disconnects the mutation observer; enabling reconnects it.
+- Popup falls back to defaults and announces an error when storage fails to load or save.
 - Production content bundle no longer includes the live-test hook.
-
-## [0.1.0] - 2026-12-14
-
-### Added
-
-- Removes the Meta AI and Muse entries from the WhatsApp Web navigation rail.
-- Removes Meta AI and Muse conversations from the chat list.
-- Removes the "Ask Meta AI" / "Perguntar à Meta AI" empty-state tile.
-- Hides the Meta AI consent/promo dialog and its backdrop.
-- Replaces an open Meta AI or Muse conversation with a local overlay, keeping the chat list usable.
-- Hides AI links in app chrome and neutralizes `meta.ai`, `muse.ai`, `ai.meta.com` and `metaai.com`
-  links inside messages without deleting the message text.
-- Reversible pause/restore, anti-flash stylesheet and per-tab badge.
-- Unit tests with `node:test` + jsdom, ESLint, Prettier and a CI workflow.
-- Verified against a live WhatsApp Web session (Firefox 162, December 2026) for Meta AI and Muse.
+- Chat-list rows no longer leave a blank gap when a hidden AI chat sits above visible rows.

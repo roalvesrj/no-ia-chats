@@ -4,7 +4,7 @@
 
 [English](README.md) · **Português (BR)**
 
-[![CI](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml)
+[![CI](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/roalvesrj/no-ia-chats/actions/workflows/ci.yml)
 [![Licença: Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-25d366.svg)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 [![Firefox](https://img.shields.io/badge/Firefox-140%2B-ff7139.svg)](https://www.mozilla.org/firefox/)
@@ -192,6 +192,7 @@ Mais detalhes: [docs/architecture.md](docs/architecture.md).
 │   ├── build.mjs              # esbuild + adaptação do manifest + zip
 │   ├── check-dist.mjs         # invariantes de pacote/manifest
 │   ├── bench.mjs              # benchmark sintético de varredura
+│   ├── screenshots.mjs        # screenshots sanitizados da fixture mock
 │   └── icons.py               # gerador de ícones dev-only (Pillow)
 ├── docs/                      # arquitetura, seletores, assets, docs de loja
 └── .github/                   # CI, release, templates de issue
@@ -210,6 +211,7 @@ npm run build:dev    # build sem minificar com sourcemaps inline (debug)
 npm run package      # build + zip dos dois alvos (timestamps reproduzíveis)
 npm run check:dist   # valida manifests, arquivos e zips
 npm run bench        # benchmark sintético de varredura
+npm run screenshots  # regenera docs/store/screenshots a partir da fixture mock
 npm run verify       # lint + coverage + package + invariantes
 ```
 
@@ -245,6 +247,16 @@ Nunca publique números de telefone, conteúdo de mensagens ou QR codes em uma i
 ## Segurança
 
 Reporte vulnerabilidades em privado pelos GitHub Security Advisories. Veja [SECURITY.md](SECURITY.md).
+
+## Preparação para lojas
+
+- [Política de privacidade](docs/store/privacy-policy.md) (EN/PT-BR) — sem coleta de dados, sem rede.
+- [Texto da listagem e justificativa de permissões](docs/store/listing.md).
+- [Screenshots sanitizados](docs/store/screenshots/) gerados de uma fixture mock local.
+- [Checklist de release](docs/store/release-checklist.md).
+
+Pacotes: `dist/no-ia-chats-<versão>-firefox.zip` (upload/assinatura no addons.mozilla.org) e
+`dist/no-ia-chats-<versão>-chromium.zip` (Chrome Web Store).
 
 ## Roadmap
 

@@ -17,6 +17,7 @@
     "test": "node --test",
     "test:coverage": "node --test --experimental-test-coverage",
     "test:e2e": "npm run build:chromium && playwright test",
+    "screenshots": "npm run build:chromium && node scripts/screenshots.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "bench": "node scripts/bench.mjs",
     "lint": "eslint .",

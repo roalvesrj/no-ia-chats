@@ -27,7 +27,7 @@ export default [
     },
   },
   {
-    files: ['e2e/**/*.mjs'],
+    files: ['e2e/**/*.mjs', 'scripts/screenshots.mjs'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',

@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>No AI Chats — screenshot fixture</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0b141a;
+        color: #e9edef;
+        overflow: hidden;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      #app {
+        display: flex;
+        height: 100vh;
+        max-width: 1280px;
+        margin: 0 auto;
+        background: #0b141a;
+      }
+
+      .rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 64px;
+        padding: 12px 0;
+        background: #111b21;
+        border-right: 1px solid #1f2c34;
+        flex: none;
+      }
+
+      .rail-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #aebac1;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .rail-btn.active {
+        background: #2a3942;
+        color: #e9edef;
+      }
+
+      .rail-spacer {
+        flex: 1;
+      }
+
+      .avatar {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0f766e, #1d4ed8);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        flex: none;
+      }
+
+      .avatar.sm {
+        width: 34px;
+        height: 34px;
+        font-size: 12px;
+      }
+
+      #side {
+        width: 360px;
+        display: flex;
+        flex-direction: column;
+        background: #111b21;
+        border-right: 1px solid #1f2c34;
+        flex: none;
+      }
+
+      .side-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 16px 12px;
+      }
+
+      .brand {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+
+      .brand .demo {
+        margin-left: 6px;
+        padding: 2px 6px;
+        border: 1px solid #2a3942;
+        border-radius: 999px;
+        color: #8696a0;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        vertical-align: middle;
+      }
+
+      .sub {
+        margin-top: 2px;
+        color: #8696a0;
+        font-size: 11px;
+      }
+
+      .new-chat {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #25d366;
+        color: #0b141a;
+        font-size: 22px;
+        font-weight: 600;
+      }
+
+      .search {
+        margin: 4px 14px 10px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: #202c33;
+        color: #8696a0;
+        font-size: 12px;
+      }
+
+      #pane-side {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .chat-list {
+        position: relative;
+        height: 532px;
+      }
+
+      .chat-row {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 76px;
+        border-bottom: 1px solid #1f2c34;
+      }
+
+      .row-inner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+        padding: 0 14px;
+      }
+
+      .row-copy {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .row-title {
+        font-size: 14px;
+        font-weight: 650;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .preview {
+        margin-top: 2px;
+        color: #8696a0;
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .meta {
+        align-self: flex-start;
+        padding-top: 18px;
+        color: #8696a0;
+        font-size: 11px;
+      }
+
+      .encryption {
+        padding: 10px 16px;
+        color: #8696a0;
+        font-size: 11px;
+        text-align: center;
+      }
+
+      #main {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(37, 211, 102, 0.06), transparent 40%), #0b141a;
+      }
+
+      .chat-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 60px;
+        padding: 0 16px;
+        background: #202c33;
+        border-bottom: 1px solid #1f2c34;
+      }
+
+      .chat-title {
+        flex: 1;
+        font-size: 15px;
+        font-weight: 650;
+      }
+
+      .header-actions {
+        color: #8696a0;
+        letter-spacing: 0.15em;
+      }
+
+      .messages {
+        flex: 1;
+        padding: 26px 6%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .day {
+        align-self: center;
+        margin-bottom: 8px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: #182229;
+        color: #8696a0;
+        font-size: 11px;
+      }
+
+      .bubble {
+        max-width: 68%;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.35;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+      }
+
+      .bubble.in {
+        align-self: flex-start;
+        background: #202c33;
+      }
+
+      .bubble.out {
+        align-self: flex-end;
+        background: #005c4b;
+      }
+
+      .bubble a {
+        color: #53bdeb;
+      }
+
+      .composer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 14px 14px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: #202c33;
+      }
+
+      .input {
+        flex: 1;
+        color: #8696a0;
+        font-size: 13px;
+        outline: none;
+      }
+
+      .send {
+        border: 0;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        background: #25d366;
+        color: #0b141a;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <nav class="rail" aria-label="Navegação">
+        <button class="rail-btn active" data-navbar-item aria-label="Conversas" type="button">
+          💬
+        </button>
+        <button class="rail-btn" data-navbar-item aria-label="Status" type="button">◌</button>
+        <button class="rail-btn" data-navbar-item aria-label="Canais" type="button">◎</button>
+        <button class="rail-btn" data-navbar-item aria-label="Meta AI" type="button">AI</button>
+        <button class="rail-btn" data-navbar-item aria-label="Muse" type="button">M</button>
+        <div class="rail-spacer"></div>
+        <div class="avatar">R</div>
+      </nav>
+
+      <div id="side">
+        <header class="side-header" data-testid="chatlist-header">
+          <div>
+            <div class="brand">WebChat <span class="demo">demo</span></div>
+            <div class="sub">Mock local para screenshots</div>
+          </div>
+          <div class="new-chat">+</div>
+        </header>
+        <div class="search">Pesquisar ou começar uma nova conversa</div>
+
+        <div id="pane-side">
+          <div role="grid" class="chat-list">
+            <div
+              role="row"
+              data-testid="list-item-0"
+              class="chat-row"
+              style="height: 76px; transform: translateY(0px)"
+            >
+              <div role="gridcell" tabindex="0" class="row-inner" data-chatlist-index="0">
+                <div class="avatar">A</div>
+                <div class="row-copy">
+                  <div class="row-title" data-testid="cell-frame-title">
+                    <span title="Ana (design)">Ana (design)</span>
+                  </div>
+                  <div class="preview">Consegue revisar o layout novo?</div>
+                </div>
+                <div class="meta">09:42</div>
+              </div>
+            </div>
+
+            <div
+              role="row"
+              data-testid="list-item-1"
+              class="chat-row"
+              style="height: 76px; transform: translateY(76px)"
+            >
+              <div role="gridcell" tabindex="0" class="row-inner" data-chatlist-index="1">
+                <div class="avatar" style="background: #6d28d9">AI</div>
+                <div class="row-copy">
+                  <div class="row-title" data-testid="cell-frame-title">
+                    <span title="Meta AI">Meta AI</span>
+                  </div>
+                  <div class="preview">Conversa de IA que deve sumir</div>
+                </div>
+                <div class="meta">09:41</div>
+              </div>
+            </div>
+
+            <div
+              role="row"
+              data-testid="list-item-2"
+              class="chat-row"
+              style="height: 76px; transform: translateY(152px)"
+            >
+              <div role="gridcell" tabindex="0" class="row-inner" data-chatlist-index="2">
+                <div class="avatar" style="background: #be185d">M</div>
+                <div class="row-copy">
+                  <div class="row-title" data-testid="cell-frame-title">
+                    <span title="Muse">Muse</span>
+                  </div>
+                  <div class="preview">Entrada de IA que deve sumir</div>
+                </div>
+                <div class="meta">09:40</div>
+              </div>
+            </div>
+
+            <div
+              role="row"
+              data-testid="list-item-3"
+              class="chat-row"
+              style="height: 76px; transform: translateY(228px)"
+            >
+              <div role="gridcell" tabindex="0" class="row-inner" data-chatlist-index="3">
+                <div class="avatar" style="background: #b45309">MN</div>
+                <div class="row-copy">
+                  <div class="row-title" data-testid="cell-frame-title">
+                    <span title="Museu Nacional">Museu Nacional</span>
+                  </div>
+                  <div class="preview">Conversa real preservada (falso positivo)</div>
+                </div>
+                <div class="meta">Ontem</div>
+              </div>
+            </div>
+
+            <div
+              role="row"
+              data-testid="list-item-4"
+              class="chat-row"
+              style="height: 76px; transform: translateY(304px)"
+            >
+              <div role="gridcell" tabindex="0" class="row-inner" data-chatlist-index="4">
+                <div class="avatar" style="background: #1d4ed8">N</div>
+                <div class="row-copy">
+                  <div class="row-title" data-testid="cell-frame-title">
+                    <span title="Meta AI News">Meta AI News</span>
+                  </div>
+                  <div class="preview">Boletim semanal — conversa real preservada</div>
+                </div>
+                <div class="meta">Ontem</div>
+              </div>
+            </div>
+
+            <div
+              role="row"
+              data-testid="list-item-5"
+              class="chat-row"
+              style="height: 76px; transform: translateY(380px)"
+            >
+              <div role="gridcell" tabindex="0" class="row-inner" data-chatlist-index="5">
+                <div class="avatar" style="background: #0f766e">EQ</div>
+                <div class="row-copy">
+                  <div class="row-title" data-testid="cell-frame-title">
+                    <span title="Equipe">Equipe</span>
+                  </div>
+                  <div class="preview">Daily às 10h, pauta na descrição</div>
+                </div>
+                <div class="meta">Ontem</div>
+              </div>
+            </div>
+
+            <div
+              role="row"
+              data-testid="list-item-6"
+              class="chat-row"
+              style="height: 76px; transform: translateY(456px)"
+            >
+              <div role="gridcell" tabindex="0" class="row-inner" data-chatlist-index="6">
+                <div class="avatar" style="background: #9d174d">M</div>
+                <div class="row-copy">
+                  <div class="row-title" data-testid="cell-frame-title">
+                    <span title="Mãe">Mãe</span>
+                  </div>
+                  <div class="preview">Liguei mais tarde, beijos</div>
+                </div>
+                <div class="meta">Ontem</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="encryption">
+          Suas mensagens são protegidas com criptografia de ponta a ponta
+        </div>
+      </div>
+
+      <div id="main">
+        <header class="chat-header">
+          <div class="avatar sm">A</div>
+          <div class="chat-title" data-testid="conversation-info-header-chat-title">
+            Ana (design)
+          </div>
+          <div class="header-actions">⋯</div>
+        </header>
+
+        <div class="messages">
+          <div class="day">Hoje</div>
+          <div class="bubble in">Consegue revisar o layout novo?</div>
+          <div class="bubble out">Claro — mando os ajustes ainda hoje.</div>
+          <div class="bubble in">
+            Tem uma referência em <a href="https://www.meta.ai/">meta.ai</a> que eu não quero abrir.
+          </div>
+          <div class="bubble out">Ok, sem problemas.</div>
+        </div>
+
+        <footer class="composer">
+          <div class="input" contenteditable="true" data-testid="conversation-compose-box-input">
+            Digite uma mensagem
+          </div>
+          <button class="send" type="button" aria-label="Enviar">➤</button>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

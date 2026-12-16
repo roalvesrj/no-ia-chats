@@ -1,0 +1,50 @@
+name: Feature request
+description: Suggest a new platform, setting or AI surface to cover.
+title: '[feat] '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `0.1.x` focuses on **Meta AI and Muse on WhatsApp Web**. Requests for other platforms or
+        other AI surfaces are welcome, but may be scheduled for a later minor version.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      placeholder: The AI panel takes over the screen when I…
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - WhatsApp Web surface
+        - New platform (Instagram, Messenger, Telegram…)
+        - Popup / settings
+        - Performance
+        - Documentation
+        - Build / CI
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I removed personal data from this request.
+          required: true
+        - label: I searched existing issues and did not find a duplicate.
+          required: true

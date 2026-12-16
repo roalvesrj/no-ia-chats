@@ -1,0 +1,94 @@
+name: Bug report
+description: Report a missed AI element, a broken selector or a false positive.
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy warning:** never paste phone numbers, message contents, profile photos or QR codes.
+        Redact screenshots before uploading.
+
+        Please check the [selector guide](https://github.com/roalvesrj/no-ia-chats/blob/develop/docs/selectors.md)
+        before filing.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Firefox 162, Chrome 159, Edge 140…
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: No AI Chats version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: whatsapp-language
+    attributes:
+      label: WhatsApp Web language
+      placeholder: pt-BR, en-US…
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Which AI surface is affected?
+      multiple: true
+      options:
+        - Navigation rail button
+        - Chat list row
+        - Ask Meta AI tile or menu item
+        - Consent / promo dialog
+        - Open AI conversation
+        - AI link
+        - Extension popup / badge
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open web.whatsapp.com
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: element
+    attributes:
+      label: Element hooks (redacted)
+      description: aria-label, role, data-testid, tag and a redacted outerHTML snippet.
+      render: html
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag a screenshot with personal data redacted.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I removed personal data from this report.
+          required: true
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: This is not a security issue (those go to the private advisory form).
+          required: true

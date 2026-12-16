@@ -1,0 +1,164 @@
+{
+  "extName": {
+    "message": "No AI Chats"
+  },
+  "extDescription": {
+    "message": "Remove Meta AI e Muse do WhatsApp Web: botões, conversas, links e chats de IA. Firefox e Chromium."
+  },
+  "actionTitle": {
+    "message": "No AI Chats"
+  },
+  "popupTagline": {
+    "message": "Meta AI e Muse, fora."
+  },
+  "statusActive": {
+    "message": "Ativo no WhatsApp Web"
+  },
+  "statusPaused": {
+    "message": "Proteção pausada"
+  },
+  "statusInactive": {
+    "message": "Abra o WhatsApp Web para ativar"
+  },
+  "settingsTitle": {
+    "message": "Configurações"
+  },
+  "enableLabel": {
+    "message": "Proteção"
+  },
+  "enableHint": {
+    "message": "Ocultar Meta AI e Muse em todo o app"
+  },
+  "blockLinksLabel": {
+    "message": "Links de IA"
+  },
+  "blockLinksHint": {
+    "message": "Neutralizar links da Meta AI e Muse"
+  },
+  "showBadgeLabel": {
+    "message": "Contador no ícone"
+  },
+  "showBadgeHint": {
+    "message": "Mostrar itens tratados no ícone da barra"
+  },
+  "hiddenNow": {
+    "message": "itens de IA neutralizados aqui"
+  },
+  "platformsTitle": {
+    "message": "Plataformas"
+  },
+  "platformWhatsApp": {
+    "message": "WhatsApp"
+  },
+  "platformInstagram": {
+    "message": "Instagram"
+  },
+  "platformMessenger": {
+    "message": "Messenger"
+  },
+  "soon": {
+    "message": "em breve"
+  },
+  "supported": {
+    "message": "suportado"
+  },
+  "saveError": {
+    "message": "Não foi possível salvar as configurações. Tente novamente."
+  },
+  "loadError": {
+    "message": "Não foi possível carregar as configurações. Usando os padrões."
+  },
+  "moreSettings": {
+    "message": "Configurações"
+  },
+  "footerSource": {
+    "message": "Código"
+  },
+  "footerSourceLabel": {
+    "message": "Abrir o código-fonte do No AI Chats no GitHub"
+  },
+  "footerIssues": {
+    "message": "Reportar"
+  },
+  "footerIssuesLabel": {
+    "message": "Reportar um problema no GitHub"
+  },
+  "disclaimer": {
+    "message": "Não oficial. Sem vínculo com a Meta."
+  },
+  "overlayTitle": {
+    "message": "Conversa de IA bloqueada"
+  },
+  "overlayBody": {
+    "message": "Esta conversa da Meta AI / Muse foi ocultada pelo No AI Chats. Escolha uma conversa na lista para continuar."
+  },
+  "overlayAction": {
+    "message": "Ir para as minhas conversas"
+  },
+  "optionsTitle": {
+    "message": "No AI Chats — Configurações"
+  },
+  "optionsHeading": {
+    "message": "Configurações"
+  },
+  "optionsSubtitle": {
+    "message": "Escolha o que o No AI Chats oculta no WhatsApp Web."
+  },
+  "sectionGeneral": {
+    "message": "Geral"
+  },
+  "sectionSurfaces": {
+    "message": "Superfícies"
+  },
+  "hideNavLabel": {
+    "message": "Barra lateral e botões"
+  },
+  "hideNavHint": {
+    "message": "Ocultar botões Meta AI e Muse, itens de menu e o bloco “Perguntar à Meta AI”."
+  },
+  "hideChatsLabel": {
+    "message": "Lista de conversas"
+  },
+  "hideChatsHint": {
+    "message": "Ocultar conversas Meta AI e Muse da lista."
+  },
+  "hideDialogsLabel": {
+    "message": "Diálogos de IA"
+  },
+  "hideDialogsHint": {
+    "message": "Ocultar diálogos de consentimento e promoção da Meta AI."
+  },
+  "hideOverlayLabel": {
+    "message": "Aviso em conversa de IA"
+  },
+  "hideOverlayHint": {
+    "message": "Cobrir uma conversa aberta da Meta AI com um painel bloqueado e ação por teclado."
+  },
+  "sectionAllowlist": {
+    "message": "Allowlist"
+  },
+  "allowlistHint": {
+    "message": "Um título de conversa por linha. Conversas com esses títulos exatos nunca são ocultadas, mesmo chamadas Meta AI ou Muse."
+  },
+  "allowlistLabel": {
+    "message": "Títulos de conversa permitidos"
+  },
+  "allowlistPlaceholder": {
+    "message": "Muse\nMeta AI"
+  },
+  "saveAllowlist": {
+    "message": "Salvar allowlist"
+  },
+  "allowlistSaved": {
+    "message": "Allowlist salva."
+  },
+  "statusSaved": {
+    "message": "Configurações salvas."
+  },
+  "allowlistLimit": {
+    "message": "A allowlist é limitada a 100 títulos de conversa."
+  },
+  "optionsFooterNote": {
+    "message": "Os switches são salvos automaticamente. A allowlist é salva pelo botão."
+  }
+}

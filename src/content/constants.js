@@ -1,0 +1,10 @@
+export const HIDDEN_ATTR = 'data-niac-hidden';
+export const UNLINKED_ATTR = 'data-niac-unlinked';
+export const ENABLED_ATTR = 'data-niac-enabled';
+export const CONVERSATION_HIDDEN_ATTR = 'data-niac-conversation-hidden';
+export const OVERLAY_ID = 'niac-blocked-overlay';
+export const REFLOW_ATTR = 'data-niac-reflowed';
+export const ROW_HEIGHT_ATTR = 'data-niac-row-height';
+export const ALLOWED_ATTR = 'data-niac-allowed';
+export const HIDE_NAV_ATTR = 'data-niac-hide-nav';
+export const HIDE_CHATS_ATTR = 'data-niac-hide-chats';

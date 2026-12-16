@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report
+    url: https://github.com/roalvesrj/no-ia-chats/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Selector guide
+    url: https://github.com/roalvesrj/no-ia-chats/blob/develop/docs/selectors.md
+    about: How to inspect WhatsApp Web hooks and report a missed element.
+  - name: Architecture
+    url: https://github.com/roalvesrj/no-ia-chats/blob/develop/docs/architecture.md
+    about: How the engine, adapters and pause/restore model work.

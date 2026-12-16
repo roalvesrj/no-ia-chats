@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+*.zip
+*.xpi
+*.log
+.DS_Store
+.agents/
+skills-lock.json
+__pycache__/
+.ruff_cache/

@@ -1,0 +1,39 @@
+{
+  "name": "no-ia-chats",
+  "version": "0.1.0",
+  "description": "Browser extension that removes Meta AI and Muse from WhatsApp Web.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:chromium": "node scripts/build.mjs --target=chromium",
+    "build:firefox": "node scripts/build.mjs --target=firefox",
+    "build:dev": "node scripts/build.mjs --dev",
+    "package": "node scripts/build.mjs --zip",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "test:e2e": "npm run build:chromium && playwright test",
+    "screenshots": "npm run build:chromium && node scripts/screenshots.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "bench": "node scripts/bench.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "npm run lint && npm run test:coverage && npm run package && npm run check:dist",
+    "icons": "python3 scripts/icons.py"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "fflate": "^0.8.4",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3"
+  }
+}

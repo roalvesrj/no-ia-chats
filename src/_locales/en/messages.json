@@ -1,0 +1,166 @@
+{
+  "extName": {
+    "message": "No AI Chats",
+    "description": "Extension name shown in the browser."
+  },
+  "extDescription": {
+    "message": "Removes Meta AI and Muse from WhatsApp Web: buttons, chats, links and AI conversations. Firefox and Chromium.",
+    "description": "Extension description shown in the browser store and add-ons manager."
+  },
+  "actionTitle": {
+    "message": "No AI Chats"
+  },
+  "popupTagline": {
+    "message": "Meta AI and Muse, gone."
+  },
+  "statusActive": {
+    "message": "Active on WhatsApp Web"
+  },
+  "statusPaused": {
+    "message": "Protection paused"
+  },
+  "statusInactive": {
+    "message": "Open WhatsApp Web to activate"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "enableLabel": {
+    "message": "Protection"
+  },
+  "enableHint": {
+    "message": "Hide Meta AI and Muse everywhere"
+  },
+  "blockLinksLabel": {
+    "message": "AI links"
+  },
+  "blockLinksHint": {
+    "message": "Neutralize links to Meta AI and Muse"
+  },
+  "showBadgeLabel": {
+    "message": "Counter badge"
+  },
+  "showBadgeHint": {
+    "message": "Show handled items on the toolbar icon"
+  },
+  "hiddenNow": {
+    "message": "AI items neutralized here"
+  },
+  "platformsTitle": {
+    "message": "Platforms"
+  },
+  "platformWhatsApp": {
+    "message": "WhatsApp"
+  },
+  "platformInstagram": {
+    "message": "Instagram"
+  },
+  "platformMessenger": {
+    "message": "Messenger"
+  },
+  "soon": {
+    "message": "soon"
+  },
+  "supported": {
+    "message": "supported"
+  },
+  "saveError": {
+    "message": "Could not save settings. Try again."
+  },
+  "loadError": {
+    "message": "Could not load settings. Using defaults."
+  },
+  "moreSettings": {
+    "message": "Settings"
+  },
+  "footerSource": {
+    "message": "Source"
+  },
+  "footerSourceLabel": {
+    "message": "Open the No AI Chats source code on GitHub"
+  },
+  "footerIssues": {
+    "message": "Report"
+  },
+  "footerIssuesLabel": {
+    "message": "Report an issue on GitHub"
+  },
+  "disclaimer": {
+    "message": "Unofficial. Not affiliated with Meta."
+  },
+  "overlayTitle": {
+    "message": "AI conversation blocked"
+  },
+  "overlayBody": {
+    "message": "This Meta AI / Muse conversation was hidden by No AI Chats. Pick a chat from the list to continue."
+  },
+  "overlayAction": {
+    "message": "Go to my chats"
+  },
+  "optionsTitle": {
+    "message": "No AI Chats — Settings"
+  },
+  "optionsHeading": {
+    "message": "Settings"
+  },
+  "optionsSubtitle": {
+    "message": "Choose what No AI Chats hides on WhatsApp Web."
+  },
+  "sectionGeneral": {
+    "message": "General"
+  },
+  "sectionSurfaces": {
+    "message": "Surfaces"
+  },
+  "hideNavLabel": {
+    "message": "Rail and buttons"
+  },
+  "hideNavHint": {
+    "message": "Hide Meta AI and Muse buttons, menu items and the “Ask Meta AI” tile."
+  },
+  "hideChatsLabel": {
+    "message": "Chat list"
+  },
+  "hideChatsHint": {
+    "message": "Hide Meta AI and Muse conversations from the chat list."
+  },
+  "hideDialogsLabel": {
+    "message": "AI dialogs"
+  },
+  "hideDialogsHint": {
+    "message": "Hide Meta AI consent and promo dialogs."
+  },
+  "hideOverlayLabel": {
+    "message": "AI conversation overlay"
+  },
+  "hideOverlayHint": {
+    "message": "Cover an open Meta AI conversation with a blocked panel and keyboard action."
+  },
+  "sectionAllowlist": {
+    "message": "Allowlist"
+  },
+  "allowlistHint": {
+    "message": "One chat title per line. Chats with these exact titles are never hidden, even if they are called Meta AI or Muse."
+  },
+  "allowlistLabel": {
+    "message": "Allowed chat titles"
+  },
+  "allowlistPlaceholder": {
+    "message": "Muse\nMeta AI"
+  },
+  "saveAllowlist": {
+    "message": "Save allowlist"
+  },
+  "allowlistSaved": {
+    "message": "Allowlist saved."
+  },
+  "statusSaved": {
+    "message": "Settings saved."
+  },
+  "allowlistLimit": {
+    "message": "Allowlist is limited to 100 chat titles."
+  },
+  "optionsFooterNote": {
+    "message": "Switches are saved automatically. The allowlist is saved with the button."
+  }
+}

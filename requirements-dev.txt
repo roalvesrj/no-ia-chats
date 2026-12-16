@@ -1,0 +1,3 @@
+# Dev-only Python dependency for scripts/icons.py. The extension itself has no
+# Python runtime dependency.
+Pillow>=10,<13

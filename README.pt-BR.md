@@ -17,7 +17,7 @@ AI e do [Muse](https://muse.ai/) do WhatsApp Web. Ela roda localmente, não faz 
 não integra com a sua conta: apenas oculta os pontos de entrada e as conversas de IA que você não
 pediu.
 
-> **Status:** `0.1.0` — verificado em uma sessão real do WhatsApp Web (Firefox 162, dezembro de 2026)
+> **Status:** `0.1.1` — verificado em uma sessão real do WhatsApp Web (Firefox 162, dezembro de 2026)
 > para **Meta AI e Muse apenas**. Veja [Escopo](#escopo).
 
 ---
@@ -68,14 +68,14 @@ Tudo é reversível: pause a extensão e a interface original volta.
 
 ## Escopo
 
-A versão `0.1.0` mira **somente Meta AI e Muse no WhatsApp Web**. Ela não mexe em conversas normais,
+A versão `0.1.1` mira **somente Meta AI e Muse no WhatsApp Web**. Ela não mexe em conversas normais,
 no conteúdo das mensagens, em outros bots ou em outros produtos da Meta. Como a correspondência é
 exata, um contato, grupo ou conversa chamado literalmente **Muse** ou **Meta AI** também será ocultado;
 isso é intencional na linha 0.1.
 
 | Plataforma          | Status               |
 | ------------------- | -------------------- |
-| WhatsApp Web        | ✅ Suportado (0.1.0) |
+| WhatsApp Web        | ✅ Suportado (0.1.1) |
 | Direct do Instagram | 🔜 Planejado         |
 | Messenger           | 🔜 Planejado         |
 | Telegram / outros   | 💭 Em avaliação      |

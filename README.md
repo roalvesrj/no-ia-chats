@@ -17,7 +17,7 @@ No AI Chats is a small browser extension with **no runtime dependencies** that r
 has no account integration: it simply hides the AI entry points and conversations you did not ask
 for.
 
-> **Status:** `0.1.0` — verified against a live WhatsApp Web session (Firefox 162, December 2026)
+> **Status:** `0.1.1` — verified against a live WhatsApp Web session (Firefox 162, December 2026)
 > for **Meta AI** and **Muse only**. See [Scope](#scope).
 
 ---
@@ -67,14 +67,14 @@ Everything is reversible: pause the extension and the original UI comes back.
 
 ## Scope
 
-`0.1.0` intentionally targets **only Meta AI and Muse on WhatsApp Web**. It does not touch normal
+`0.1.1` intentionally targets **only Meta AI and Muse on WhatsApp Web**. It does not touch normal
 conversations, message contents, other bots or other Meta products. Because matching is exact, a real
 contact, group or chat literally named **Muse** or **Meta AI** is hidden as well; this is intentional
 for the 0.1 line.
 
 | Platform          | Status                 |
 | ----------------- | ---------------------- |
-| WhatsApp Web      | ✅ Supported (0.1.0)   |
+| WhatsApp Web      | ✅ Supported (0.1.1)   |
 | Instagram DMs     | 🔜 Planned             |
 | Messenger         | 🔜 Planned             |
 | Telegram / others | 💭 Under consideration |

@@ -72,6 +72,11 @@ async function writeManifest(target, outDir) {
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },
+      // data_collection_permissions needs Firefox for Android 142; the
+      // desktop minimum stays 140.
+      gecko_android: {
+        strict_min_version: '142.0',
+      },
     };
   } else {
     manifest.background = { service_worker: 'background.js' };

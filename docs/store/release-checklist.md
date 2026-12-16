@@ -11,8 +11,8 @@ requires explicit owner authorization.
 - [ ] `npx playwright install chromium` (first time) and `npm run test:e2e` (5 E2E tests).
 - [ ] `npm run build:dev` produces inline sourcemaps; then `npm run package` restores release builds.
 - [ ] `npm run bench` numbers reviewed (informational).
-- [ ] `npx --yes web-ext@latest lint --source-dir=dist/firefox` — 0 errors, only the documented
-      Android-only warning (desktop-only decision).
+- [ ] `npx --yes web-ext@latest lint --source-dir=dist/firefox` — 0 errors, 0 warnings
+      (`gecko_android.strict_min_version: "142.0"` satisfies `data_collection_permissions`).
 - [ ] `npm audit --audit-level=high` — 0 vulnerabilities.
 - [ ] `ruff check scripts/icons.py && ruff format --check scripts/icons.py` and
       `python3 scripts/icons.py` (requires `requirements-dev.txt`).
@@ -41,7 +41,8 @@ requires explicit owner authorization.
       `docs/store/screenshots/{whatsapp-web,overlay,options}.png`.
 - [ ] Firefox: sign via AMO (`web-ext sign` or AMO upload) / temporary load check.
 - [ ] Chrome Web Store: zip upload, permission justification, privacy practices form, screenshots.
-- [x] Android decision: desktop-only for 0.1.x (documented; no `gecko_android` claim).
+- [x] Android declaration: `gecko_android.strict_min_version: "142.0"` to satisfy
+      `data_collection_permissions`; desktop minimum stays 140+; Android not officially tested.
 - [ ] Required store credentials: AMO API key/secret and Chrome Web Store developer account.
 
 ## 4. Release (only after owner authorization)

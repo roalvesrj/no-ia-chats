@@ -65,6 +65,11 @@ html[data-niac-enabled][data-niac-hide-chats] #pane-side [role='row'][data-niac-
   display: block !important;
 }
 
+#niac-blocked-overlay:focus,
+#niac-blocked-overlay:focus-visible {
+  outline: none;
+}
+
 #niac-blocked-overlay button:hover {
   filter: brightness(1.08);
 }

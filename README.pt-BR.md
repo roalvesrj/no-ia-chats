@@ -10,7 +10,7 @@
 [![Firefox](https://img.shields.io/badge/Firefox-140%2B-ff7139.svg)](https://www.mozilla.org/firefox/)
 [![Chromium](https://img.shields.io/badge/Chromium-109%2B-4285f4.svg)](https://www.chromium.org/)
 
-![Banner do No AI Chats](docs/assets/banner.svg)
+<img src="docs/assets/logo-no-ai-chats.png" alt="No AI Chats" width="560" />
 
 No AI Chats é uma extensão de navegador pequena e **sem dependências de runtime** que remove as superfícies da Meta
 AI e do [Muse](https://muse.ai/) do WhatsApp Web. Ela roda localmente, não faz requisições de rede e

@@ -10,7 +10,7 @@
 [![Firefox](https://img.shields.io/badge/Firefox-140%2B-ff7139.svg)](https://www.mozilla.org/firefox/)
 [![Chromium](https://img.shields.io/badge/Chromium-109%2B-4285f4.svg)](https://www.chromium.org/)
 
-![No AI Chats banner](docs/assets/banner.svg)
+<img src="docs/assets/logo-no-ai-chats.png" alt="No AI Chats" width="560" />
 
 No AI Chats is a small browser extension with **no runtime dependencies** that removes the Meta AI and
 [Muse](https://muse.ai/) surfaces from WhatsApp Web. It runs locally, makes no network requests and

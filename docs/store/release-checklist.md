@@ -39,6 +39,8 @@ requires explicit owner authorization.
 - [ ] Listing copy reviewed (`docs/store/listing.md`).
 - [x] Store screenshots captured with fake/redacted chats (no personal data):
       `docs/store/screenshots/{whatsapp-web,overlay,options}.png`.
+- [x] Store icon generated from the brand sprite: `docs/assets/icon-no-ai-chats.png` and
+      `src/icons/icon-128.png` (upload the 128×128 icon to Firefox AMO and Chrome Web Store).
 - [ ] Firefox: sign via AMO (`web-ext sign` or AMO upload) / temporary load check.
 - [ ] Chrome Web Store: zip upload, permission justification, privacy practices form, screenshots.
 - [x] Android declaration: `gecko_android.strict_min_version: "142.0"` to satisfy

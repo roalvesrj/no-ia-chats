@@ -1,100 +1,117 @@
-"""Generate the extension icons from a single vector-like composition.
+"""Split the brand sprite and generate project + extension icons.
 
-Requires Pillow (see ``requirements-dev.txt``). The generated PNGs are committed,
-so this script is only needed when the brand mark changes.
+The source sprite (``docs/assets/Logo_No-AI-Chats.png``) contains two logos
+side by side on a transparent background: the symbol without text (left) and
+the wordmark with text (right).
+
+Outputs:
+- ``docs/assets/logo-no-ai-chats.png``  — wordmark with text (project/README)
+- ``docs/assets/icon-no-ai-chats.png``  — square symbol, 1024px (store icon)
+- ``src/icons/icon-<size>.png``         — extension icons (16..512px)
+
+Requires Pillow (see ``requirements-dev.txt``). Generated PNGs are committed,
+so this script only needs to run when the brand mark changes.
 """
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-SIZE = 1024
-CORNER_MARGIN = 24
-CORNER_RADIUS = 224
+ROOT = Path(__file__).resolve().parent.parent
+SPRITE_PATH = ROOT / "docs" / "assets" / "Logo_No-AI-Chats.png"
+PROJECT_LOGO_PATH = ROOT / "docs" / "assets" / "logo-no-ai-chats.png"
+ICON_MASTER_PATH = ROOT / "docs" / "assets" / "icon-no-ai-chats.png"
+EXTENSION_ICON_DIR = ROOT / "src" / "icons"
+
+ICON_CANVAS_SIZE = 1024
+# At 128px this leaves roughly 112px of artwork, matching the Chrome Web Store
+# guidance for circular icons (85-90% of the canvas, transparent padding).
+ICON_PADDING = 64
 ICON_SIZES = (16, 32, 48, 128, 512)
-OUTPUT_DIR = Path(__file__).resolve().parent.parent / "src" / "icons"
-
-BG_TOP = (11, 20, 26)
-BG_BOTTOM = (17, 27, 33)
-BORDER_GREEN = (37, 211, 102, 110)
-BUBBLE_WHITE = (233, 237, 239, 255)
-DOTTED_DARK = (17, 27, 33, 255)
-SLASH_DARK = (11, 20, 26, 255)
-SLASH_RED = (244, 63, 94, 255)
-
-BUBBLE_BOX = (240, 286, 784, 700)
-BUBBLE_RADIUS = 132
-BUBBLE_TAIL = ((322, 672), (322, 838), (478, 700))
-DOT_X_POSITIONS = (404, 512, 620)
-SLASH_START = (258, 760)
-SLASH_END = (766, 258)
+ALPHA_THRESHOLD = 8
 
 
-def _background() -> Image.Image:
-    """Return the vertical dark-teal gradient used behind the mark."""
-    background = Image.new("RGB", (SIZE, SIZE))
-    gradient = ImageDraw.Draw(background)
+def _column_runs(alpha: Image.Image, width: int) -> list[tuple[int, int]]:
+    """Return inclusive (x0, x1) runs of columns with visible pixels."""
+    runs: list[tuple[int, int]] = []
+    start: int | None = None
 
-    for y in range(SIZE):
-        t = y / (SIZE - 1)
-        gradient.line(
-            [(0, y), (SIZE, y)],
-            fill=(
-                round(BG_TOP[0] + (BG_BOTTOM[0] - BG_TOP[0]) * t),
-                round(BG_TOP[1] + (BG_BOTTOM[1] - BG_TOP[1]) * t),
-                round(BG_TOP[2] + (BG_BOTTOM[2] - BG_TOP[2]) * t),
-            ),
-        )
+    for x in range(width):
+        occupied = alpha.crop((x, 0, x + 1, alpha.height)).getbbox() is not None
+        if occupied and start is None:
+            start = x
+        elif not occupied and start is not None:
+            runs.append((start, x - 1))
+            start = None
 
-    return background
-
-
-def render_icon() -> Image.Image:
-    """Render the 1024px icon: chat bubble with a red prohibition slash."""
-    icon = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    mask = Image.new("L", (SIZE, SIZE), 0)
-    corner = [CORNER_MARGIN, CORNER_MARGIN, SIZE - CORNER_MARGIN, SIZE - CORNER_MARGIN]
-
-    ImageDraw.Draw(mask).rounded_rectangle(corner, radius=CORNER_RADIUS, fill=255)
-    icon.paste(_background(), (0, 0), mask)
-
-    draw = ImageDraw.Draw(icon)
-    draw.rounded_rectangle(corner, radius=CORNER_RADIUS, outline=BORDER_GREEN, width=10)
-
-    draw.rounded_rectangle(BUBBLE_BOX, radius=BUBBLE_RADIUS, fill=BUBBLE_WHITE)
-    draw.polygon(BUBBLE_TAIL, fill=BUBBLE_WHITE)
-
-    for x in DOT_X_POSITIONS:
-        draw.ellipse([x - 23, 470, x + 23, 516], fill=DOTTED_DARK)
-
-    draw.line([SLASH_START, SLASH_END], fill=SLASH_DARK, width=156)
-    draw.line([SLASH_START, SLASH_END], fill=SLASH_RED, width=104)
-
-    for x, y in (SLASH_START, SLASH_END):
-        draw.ellipse([x - 78, y - 78, x + 78, y + 78], fill=SLASH_DARK)
-        draw.ellipse([x - 52, y - 52, x + 52, y + 52], fill=SLASH_RED)
-
-    return icon
+    if start is not None:
+        runs.append((start, width - 1))
+    return runs
 
 
-def generate_icons(output_dir: Path = OUTPUT_DIR) -> list[Path]:
-    """Write every extension icon size into ``output_dir``."""
-    output_dir.mkdir(parents=True, exist_ok=True)
-    icon = render_icon()
+def split_sprite(sprite: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """Split the transparent sprite into (symbol_without_text, wordmark)."""
+    rgba = sprite.convert("RGBA")
+    alpha = rgba.getchannel("A").point(lambda value: 255 if value > ALPHA_THRESHOLD else 0)
+    runs = [run for run in _column_runs(alpha, rgba.width) if run[1] - run[0] > 20]
+    if len(runs) < 2:
+        raise ValueError("Expected two logos in the sprite (symbol and wordmark)")
+
+    left_run, right_run = sorted(runs, key=lambda run: run[1] - run[0], reverse=True)[:2]
+    left_run, right_run = sorted((left_run, right_run))
+
+    def crop_run(run: tuple[int, int]) -> Image.Image:
+        x0, x1 = run
+        bbox = alpha.crop((x0, 0, x1 + 1, rgba.height)).getbbox()
+        if bbox is None:
+            raise ValueError("Empty logo region in sprite")
+        _, y0, _, y1 = bbox
+        return rgba.crop((x0, y0, x1 + 1, y1))
+
+    return crop_run(left_run), crop_run(right_run)
+
+
+def make_square_icon(mark: Image.Image, canvas_size: int = ICON_CANVAS_SIZE) -> Image.Image:
+    """Center the symbol on a transparent square canvas with safe padding."""
+    content = canvas_size - 2 * ICON_PADDING
+    scale = min(content / mark.width, content / mark.height)
+    size = (max(1, round(mark.width * scale)), max(1, round(mark.height * scale)))
+    resized = mark.resize(size, Image.Resampling.LANCZOS)
+
+    canvas = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+    offset = ((canvas_size - size[0]) // 2, (canvas_size - size[1]) // 2)
+    canvas.alpha_composite(resized, offset)
+    return canvas
+
+
+def generate_assets() -> list[Path]:
+    """Generate the project wordmark, icon master and extension icon sizes."""
+    with Image.open(SPRITE_PATH) as sprite:
+        mark, wordmark = split_sprite(sprite)
+
+    PROJECT_LOGO_PATH.parent.mkdir(parents=True, exist_ok=True)
+    EXTENSION_ICON_DIR.mkdir(parents=True, exist_ok=True)
+
     written: list[Path] = []
+    wordmark.save(PROJECT_LOGO_PATH, optimize=True)
+    written.append(PROJECT_LOGO_PATH)
+
+    square_icon = make_square_icon(mark)
+    square_icon.save(ICON_MASTER_PATH, optimize=True)
+    written.append(ICON_MASTER_PATH)
 
     for size in ICON_SIZES:
-        destination = output_dir / f"icon-{size}.png"
-        icon.resize((size, size), Image.Resampling.LANCZOS).save(destination, optimize=True)
+        destination = EXTENSION_ICON_DIR / f"icon-{size}.png"
+        square_icon.resize((size, size), Image.Resampling.LANCZOS).save(destination, optimize=True)
         written.append(destination)
 
     return written
 
 
 def main() -> None:
-    """Generate the committed icon set."""
-    written = generate_icons()
-    print(f"wrote {len(written)} icons to {OUTPUT_DIR}")
+    """Generate every brand asset from the committed sprite."""
+    written = generate_assets()
+    print(f"wrote {len(written)} brand assets from {SPRITE_PATH.name}")
 
 
 if __name__ == "__main__":

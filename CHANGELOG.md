@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- Replaced the generated SVG banner and placeholder icon with the new brand logo sprite
+  (`docs/assets/Logo_No-AI-Chats.png`). `scripts/icons.py` now splits the sprite into the project
+  wordmark (`docs/assets/logo-no-ai-chats.png`), the 1024px store icon master
+  (`docs/assets/icon-no-ai-chats.png`) and the extension icons (`src/icons/icon-{16,32,48,128,512}.png`).
+
 ## [0.1.1] - 2026-12-16
 
 ### Fixed

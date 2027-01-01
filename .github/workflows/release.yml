@@ -46,7 +46,7 @@ jobs:
         run: npm run check:dist
 
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/no-ia-chats-*.zip
           generate_release_notes: true
